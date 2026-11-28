@@ -20,6 +20,40 @@ export function countdown(seconds: number) {
   return m > 0 ? `${m}m ${s.toString().padStart(2, '0')}s` : `${s}s`
 }
 
+/** 74 -> "1:14" */
+export function clock(seconds: number) {
+  const t = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(t / 60)}:${(t % 60).toString().padStart(2, '0')}`
+}
+
+type NotchState = 'kept' | 'fresh' | 'late' | 'empty' | 'missed'
+
+/**
+ * One tick per round of a seat: kept (paid on time), fresh (paid on time this round), late (paid late
+ * or covered by holdback), missed, or empty (not due yet / due now and unpaid).
+ */
+export function seatNotches(
+  seat: { paidMask: number; lateMask: number; missedMask: number },
+  size: number,
+  round: number,
+  status: string,
+): NotchState[] {
+  const finished = status === 'Settling' || status === 'Closed'
+  return Array.from({ length: size }, (_, r) => {
+    const bit = 1 << r
+    if (seat.missedMask & bit) return 'missed'
+    if (seat.paidMask & bit) {
+      if (seat.lateMask & bit) return 'late'
+      return status === 'Active' && r === round ? 'fresh' : 'kept'
+    }
+    if (status === 'Forming' || (!finished && r >= round)) return 'empty'
+    return 'late' // a past round neither paid nor missed: the holdback covered it
+  })
+}
+
+export const keptCount = (seat: { paidMask: number; lateMask: number }, size: number) =>
+  Array.from({ length: size }, (_, r) => 1 << r).filter((b) => seat.paidMask & b && !(seat.lateMask & b)).length
+
 /** The tick endpoint's action labels ("pay:Ab12:<sig>", "close:2:<sig>", "seal:..: skipped (...)") in words. */
 export function describeAction(action: string, names: Record<string, string>): { text: string; signature?: string } {
   const skipped = action.includes(': skipped')

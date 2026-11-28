@@ -1,15 +1,30 @@
 import { Address } from '@solana/kit'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { Share, StyleSheet, View } from 'react-native'
+import { Share, StyleSheet, Text, View } from 'react-native'
 import { QrCode } from '@/components/qr-code'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Body, Button, Card, Divider, Heading, LinkText, Notice, Row, Screen, Small } from '@/components/ui'
+import {
+  Body,
+  Button,
+  Card,
+  Chip,
+  Display,
+  Divider,
+  Heading,
+  LinkText,
+  Mono,
+  Notches,
+  Notice,
+  Row,
+  Screen,
+  Small,
+} from '@/components/ui'
 import { circleLink, explorer } from '@/constants/app-config'
 import { theme } from '@/constants/theme'
 import type { SnapshotMember } from '@/features/hazelnotch/api'
 import { parseCircleLink } from '@/features/hazelnotch/chain'
-import { countdown, describeAction, displayName, money, short } from '@/features/hazelnotch/format'
+import { clock, describeAction, displayName, keptCount, money, seatNotches, short } from '@/features/hazelnotch/format'
 import { useCircleActions } from '@/features/hazelnotch/use-circle-actions'
 import { useCircleLive } from '@/features/hazelnotch/use-circle-live'
 import { nowSeconds, useNow } from '@/features/hazelnotch/use-now'
@@ -20,8 +35,7 @@ import { formatError } from '@/utils/format-error'
 type Feedback = { text: string; tone?: 'muted' | 'success' | 'danger'; url?: string; round?: number } | null
 
 const VOUCH_AMOUNT = 20_000_000n // $20
-
-const bits = (mask: number) => mask.toString(2).replace(/0/g, '').length
+const UNSET = '11111111111111111111111111111111'
 
 export default function CircleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -80,12 +94,12 @@ export default function CircleScreen() {
   const current = (f: Feedback) =>
     f && (f.tone === 'danger' || f.round === undefined || f.round === snap?.round) ? f : null
 
-  // Why "Pay my turn" is (not) available right now.
+  // Why "Keep this turn" is (not) available right now.
   let payBlocker: string | null = null
   if (snap && mine?.seat) {
     if (snap.status !== 'Active')
       payBlocker = snap.status === 'Forming' ? 'The circle has not started yet' : 'All rounds are done'
-    else if (mine.seat.paidMask & myBit) payBlocker = 'Paid this round ✓'
+    else if (mine.seat.paidMask & myBit) payBlocker = 'Paid this round'
     else if (BigInt(mine.seat.holdback) >= contribution) payBlocker = 'Your held-back pot covers this round'
     else if (mine.seat.status === 'Defaulted') payBlocker = 'This seat has defaulted'
   }
@@ -118,6 +132,8 @@ export default function CircleScreen() {
         .map((w) => snap.members.find((m) => m.wallet === w))
         .filter((m): m is SnapshotMember => !!m)
     : []
+  const paidThisRound = !!(mine?.seat && snap?.status === 'Active' && mine.seat.paidMask & myBit)
+  const paidLate = paidThisRound && !!(mine?.seat && mine.seat.lateMask & myBit)
 
   return (
     <Screen>
@@ -131,68 +147,110 @@ export default function CircleScreen() {
         <>
           <Card>
             <Row>
-              <Heading>
-                {money(contribution)} × {snap.size}
-              </Heading>
-              <Small>{snap.status}</Small>
+              <View style={styles.shrink}>
+                <Text style={styles.name}>{snap.name || 'Circle'}</Text>
+                <Mono>
+                  {snap.size} × {money(contribution)} · {short(circle)}
+                </Mono>
+              </View>
+              {snap.status === 'Active' ? (
+                <Chip
+                  label={deadlineLeft > 0 ? `turn ${snap.round + 1} due` : graceLeft > 0 ? 'grace' : 'closing'}
+                  tone="due"
+                />
+              ) : snap.status === 'Closed' ? (
+                <Chip label="Signed · SAS" tone="signed" />
+              ) : (
+                <Chip label={snap.status === 'Forming' ? 'Forming' : 'Sealing seats'} />
+              )}
             </Row>
             {snap.status === 'Forming' ? (
-              <Body>
-                {snap.joined} of {snap.size} seats taken. It starts when the last seat fills.
-              </Body>
+              <View>
+                <Small>Seats taken</Small>
+                <Display>
+                  {snap.joined}/{snap.size}
+                </Display>
+                <Small>It starts when the last seat fills.</Small>
+              </View>
             ) : snap.status === 'Active' ? (
-              <>
-                <Body>
-                  Round {snap.round + 1} of {snap.size} · pot {money(contribution * BigInt(snap.size))} goes to{' '}
-                  {recipient ? displayName(recipient, names[recipient.slice(0, 4)], me) : '…'}
-                </Body>
-                <Heading>
+              <View>
+                <Small>
+                  Round {snap.round + 1} of {snap.size} · {money(contribution * BigInt(snap.size))} pot to{' '}
+                  <Text style={{ color: theme.color.ink }}>
+                    {recipient ? displayName(recipient, names[recipient.slice(0, 4)], me) : '…'}
+                  </Text>
+                </Small>
+                <Display style={deadlineLeft > 0 && deadlineLeft <= 10 ? { color: theme.color.amber } : undefined}>
+                  {deadlineLeft > 0 ? clock(deadlineLeft) : graceLeft > 0 ? clock(graceLeft) : '0:00'}
+                </Display>
+                <Small>
                   {deadlineLeft > 0
-                    ? `Due in ${countdown(deadlineLeft)}`
+                    ? 'left to pay on time'
                     : graceLeft > 0
-                      ? `Grace period: ${countdown(graceLeft)}`
-                      : 'Closing the round…'}
-                </Heading>
-              </>
+                      ? 'grace period: a payment now counts as late'
+                      : 'closing the round…'}
+                </Small>
+              </View>
             ) : (
-              <Body>
-                {snap.status === 'Settling' ? 'Last round closed. Sealing seats and writing notches…' : 'Finished.'}
+              <Body muted>
+                {snap.status === 'Settling'
+                  ? 'Last round closed. Sealing seats and writing notches…'
+                  : 'Finished. Every seat is sealed and carries its notch.'}
               </Body>
             )}
-            <Small>
-              Reserve {money(snap.reserve)} · covered {money(snap.coveredTotal)} · defaults {snap.defaults}
-              {live.source === 'chain' ? ' · read from chain (server unreachable, demo paused)' : ''}
-            </Small>
+            <Mono>
+              reserve {money(snap.reserve)} · covered {money(snap.coveredTotal)} · defaults {snap.defaults}
+              {live.source === 'chain' ? ' · read from chain, demo paused' : ''}
+            </Mono>
           </Card>
 
           {mine?.seat ? (
             <Card>
-              <Heading>
-                Your seat{mine.seat.turn < snap.size ? ` · turn ${mine.seat.turn + 1}` : ' · turn set at start'}
-              </Heading>
-              <Small>
-                {mine.seat.status} · paid {money(mine.seat.paidTotal)} · up front {money(mine.seat.received)} · held
-                back {money(mine.seat.holdback)}
-              </Small>
-              <Button
-                disabled={!!payBlocker || !!busy}
-                loading={busy === 'pay'}
-                onPress={() =>
-                  void run(
-                    'pay',
-                    () => actions.pay(circle),
-                    deadlineLeft > 0
-                      ? 'Turn paid. If it landed before the deadline, that is a kept turn on your notch.'
-                      : 'Paid late: the circle is covered, but a late turn is not counted as kept.',
-                    snap.round,
-                  )
-                }
-                title={
-                  payBlocker ??
-                  (deadlineLeft > 0 ? `Pay my turn (${money(contribution)})` : `Pay late (${money(contribution)})`)
-                }
-              />
-              {snap.status === 'Active' && !(mine.seat.paidMask & myBit) ? (
+              <Row>
+                <Heading>Your seat{mine.seat.turn < snap.size ? ` · turn ${mine.seat.turn + 1}` : ''}</Heading>
+                <Chip
+                  label={mine.seat.status}
+                  tone={
+                    mine.seat.status === 'Defaulted' ? 'danger' : mine.seat.status === 'Sealed' ? 'signed' : 'neutral'
+                  }
+                />
+              </Row>
+              <Row>
+                <Notches states={seatNotches(mine.seat, snap.size, snap.round, snap.status)} />
+                <Mono>
+                  {keptCount(mine.seat, snap.size)} of {snap.size} kept
+                </Mono>
+              </Row>
+              <Mono>
+                paid {money(mine.seat.paidTotal)} · up front {money(mine.seat.received)} · held back{' '}
+                {money(mine.seat.holdback)}
+              </Mono>
+              {paidThisRound ? (
+                <Button
+                  disabled
+                  onPress={() => {}}
+                  title={paidLate ? 'Paid late this round' : 'Paid on time'}
+                  variant="done"
+                />
+              ) : (
+                <Button
+                  disabled={!!payBlocker || !!busy}
+                  loading={busy === 'pay'}
+                  onPress={() =>
+                    void run(
+                      'pay',
+                      () => actions.pay(circle),
+                      deadlineLeft > 0
+                        ? 'Turn paid. If it landed before the deadline, that is a kept turn on your notch.'
+                        : 'Paid late: the circle is covered, but a late turn is not counted as kept.',
+                      snap.round,
+                    )
+                  }
+                  right={payBlocker ? undefined : money(contribution)}
+                  title={payBlocker ?? (deadlineLeft > 0 ? 'Keep this turn' : 'Pay late')}
+                />
+              )}
+              {snap.status === 'Active' && !paidThisRound && !payBlocker ? (
                 <>
                   <Button
                     onPress={() => void remindMe()}
@@ -200,16 +258,16 @@ export default function CircleScreen() {
                     variant="secondary"
                   />
                   {current(reminder) ? <Notice {...current(reminder)!} /> : null}
-                  <Small>
+                  <Small style={styles.note}>
                     Skip this turn? Your held-back pot pays it first, then a friend&apos;s vouch, then the circle
                     reserve. The circle still gets paid, but the miss is written on your notch as a default and lowers
                     your credit line.
                   </Small>
                 </>
               ) : null}
-              {mine.seat.status === 'Sealed' && mine.seat.notch !== '11111111111111111111111111111111' ? (
+              {mine.seat.status === 'Sealed' && mine.seat.notch !== UNSET ? (
                 <Notice
-                  text="Sealed. Your notch for this circle is on-chain."
+                  text="Sealed. Your notch for this circle is a SAS attestation."
                   tone="success"
                   url={explorer.address(mine.seat.notch)}
                 />
@@ -238,7 +296,7 @@ export default function CircleScreen() {
           {current(feedback) ? <Notice {...current(feedback)!} /> : null}
 
           <Card>
-            <Heading>{snap.order.length ? 'Seats in payout order' : 'Members (order is set at start)'}</Heading>
+            <Heading>{snap.order.length ? 'Seats in payout order' : 'Members · order is set at start'}</Heading>
             {payoutOrder.map((m, i) => {
               const s = m.seat
               const isRecipient = recipient === m.wallet
@@ -249,30 +307,40 @@ export default function CircleScreen() {
                 <View key={m.wallet} style={styles.seat}>
                   {i > 0 ? <Divider /> : null}
                   <Row>
-                    <Body style={isRecipient ? { color: theme.color.accent } : undefined}>
-                      {s && s.turn < snap.size ? `#${s.turn + 1} ` : ''}
+                    <Text style={[styles.seatName, isRecipient && { color: theme.color.jadeHi }]}>
+                      {s && s.turn < snap.size ? `${s.turn + 1}   ` : ''}
                       {displayName(m.wallet, m.name, me)}
-                      {isRecipient ? ' · pot this round' : ''}
-                    </Body>
-                    <Small>{s?.status ?? '—'}</Small>
+                      {isRecipient ? '  · pot this round' : ''}
+                    </Text>
+                    {s && snap.status === 'Active' ? (
+                      <Chip
+                        label={
+                          paidNow
+                            ? 'paid'
+                            : covered
+                              ? 'holdback covers'
+                              : s.status === 'Defaulted'
+                                ? 'defaulted'
+                                : 'due'
+                        }
+                        tone={paidNow ? 'signed' : s.status === 'Defaulted' ? 'danger' : covered ? 'neutral' : 'due'}
+                      />
+                    ) : s ? (
+                      <Chip
+                        label={s.status}
+                        tone={s.status === 'Sealed' ? 'signed' : s.status === 'Defaulted' ? 'danger' : 'neutral'}
+                      />
+                    ) : null}
                   </Row>
                   {s ? (
-                    <Small>
-                      {snap.status === 'Active'
-                        ? paidNow
-                          ? 'paid this round ✓'
-                          : covered
-                            ? 'covered by holdback'
-                            : s.status === 'Defaulted'
-                              ? 'defaulted'
-                              : 'not paid yet'
-                        : `paid ${money(s.paidTotal)}`}
-                      {' · '}up front {money(s.received)} · holdback {money(s.holdback)}
-                      {BigInt(s.vouchIn) > 0n ? ` · vouched ${money(s.vouchIn)}` : ''}
-                      {bits(s.lateMask) ? ` · late ${bits(s.lateMask)}` : ''}
-                      {bits(s.missedMask) ? ` · missed ${bits(s.missedMask)}` : ''}
-                      {' · '}credit line {money(m.creditLine)}
-                    </Small>
+                    <Row>
+                      <Notches height={22} states={seatNotches(s, snap.size, snap.round, snap.status)} />
+                      <Mono style={styles.seatMeta}>
+                        up front {money(s.received)} · held {money(s.holdback)}
+                        {BigInt(s.vouchIn) > 0n ? ` · vouched ${money(s.vouchIn)}` : ''}
+                        {'\n'}credit line {money(m.creditLine)}
+                      </Mono>
+                    </Row>
                   ) : null}
                   {canVouch ? (
                     <Button
@@ -289,7 +357,8 @@ export default function CircleScreen() {
                           `You vouched ${money(VOUCH_AMOUNT)} for ${displayName(m.wallet, m.name, me)}.`,
                         )
                       }
-                      title={`Vouch ${money(VOUCH_AMOUNT)} for ${displayName(m.wallet, m.name, me)}`}
+                      right={money(VOUCH_AMOUNT)}
+                      title={`Vouch for ${displayName(m.wallet, m.name, me)}`}
                       variant="secondary"
                     />
                   ) : null}
@@ -297,7 +366,7 @@ export default function CircleScreen() {
               )
             })}
             {snap.status === 'Forming' ? (
-              <Small>
+              <Small style={styles.note}>
                 A vouch puts your money behind a member: if they skip a turn after taking the pot, it covers them; if
                 they keep every turn, you get it back when the circle seals.
               </Small>
@@ -315,7 +384,7 @@ export default function CircleScreen() {
               title="Share circle link"
               variant="secondary"
             />
-            <LinkText url={explorer.address(circle)}>Circle {short(circle)} on explorer</LinkText>
+            <LinkText url={explorer.address(circle)}>Circle {short(circle)} on explorer ↗</LinkText>
           </Card>
 
           {live.activity.length ? (
@@ -338,6 +407,11 @@ export default function CircleScreen() {
 }
 
 const styles = StyleSheet.create({
+  name: { color: theme.color.ink, fontFamily: theme.font.medium, fontSize: 17 },
+  note: { color: theme.color.ink3 },
   qr: { alignItems: 'center', paddingVertical: theme.space.sm },
-  seat: { gap: theme.space.xs },
+  seat: { gap: theme.space.sm },
+  seatMeta: { flexShrink: 1, textAlign: 'right' },
+  seatName: { color: theme.color.ink, flexShrink: 1, fontFamily: theme.font.medium, fontSize: 15 },
+  shrink: { flexShrink: 1 },
 })

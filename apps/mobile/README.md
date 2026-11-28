@@ -23,7 +23,13 @@ Adapter underneath). Runs on devnet. Scaffolded from the official `expo-kit-mini
   `https://rpc.magicblock.app/devnet`) are inlined at bundle time. Cleartext `http://10.0.2.2:3105` needs
   `usesCleartextTraffic`, which this build doesn't set.
 - `features/seeker/sgt-status.tsx`: Seeker Genesis Token (mainnet) line; an RPC error reads "couldn't check".
-  `constants/theme.ts` holds placeholder dark tokens.
+- Design is variant V03, the same as the web app.
+  - `constants/theme.ts` holds the tokens: graphite, hairlines, jade.
+  - `components/ui.tsx` is the kit: cards, chips, notch ticks, the pot meter, the mark.
+  - Satoshi (converted from the web app's woff2) and JetBrains Mono live in `assets/fonts`. They load at runtime
+    with `useFonts` (`constants/fonts.ts`), so no native rebuild.
+  - The launcher icons, adaptive layers, splash logo and colors under `android/app/src/main/res` were written directly
+    from the mark. The same PNGs are in `assets/images`, so a future `expo prebuild` regenerates them.
 
 ## Build an installable release APK (Windows)
 

@@ -19,6 +19,6 @@ export default function WalletLabScreen() {
 const styles = StyleSheet.create({
   content: { padding: theme.space.lg },
   // the template's demo components are styled for a light background
-  paper: { backgroundColor: '#ffffff', borderRadius: theme.radius.md, gap: 16, padding: theme.space.md },
+  paper: { backgroundColor: '#ffffff', borderRadius: theme.radius.cell, gap: 16, padding: theme.space.md },
   screen: { backgroundColor: theme.color.bg, flex: 1 },
 })

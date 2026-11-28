@@ -15,7 +15,7 @@ export function SgtStatus({ owner }: { owner: Address | undefined }) {
         ? 'held ✓'
         : 'not held by this wallet'
   return (
-    <Small style={genesis.data ? { color: theme.color.success } : undefined}>
+    <Small style={genesis.data ? { color: theme.color.jadeHi } : undefined}>
       Seeker Genesis Token (mainnet): {value}
     </Small>
   )
