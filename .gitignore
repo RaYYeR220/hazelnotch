@@ -1,0 +1,48 @@
+# build artifacts
+.anchor
+target
+**/*.rs.bk
+test-ledger
+.surfpool
+dist
+.next
+out
+*.tsbuildinfo
+
+# dependencies
+node_modules
+.yarn
+.pnp.*
+
+# environment
+.env
+.env.*
+!.env.example
+*-keypair.json
+keys/
+
+# mobile build output
+apps/mobile/android/app/build
+apps/mobile/android/.gradle
+apps/mobile/.expo
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# editors / os
+.DS_Store
+.idea
+.vscode
+
+# working notes and design scratch — not part of the product
+*-internal/
+ui-prototypes/
+mockups/
+design-ref/
+variants/
+scratch/
+*.bundle
+*-backup*
+
+.vercel
