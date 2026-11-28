@@ -177,8 +177,8 @@ export default function DemoPage() {
             <div className={styles.placeholder}>
               <h1>Run a savings circle.</h1>
               <p>
-                Five seats, $20 a turn, a new round every 20 seconds. Four seats are taken by members with real records on devnet, and Bo&apos;s seat
-                is backed by $60 his friend Chidi vouched. You take the fifth seat with a wallet that lives in this browser: no install, no funds of
+                Five seats, $200 a turn in test dollars, a new round every 20 seconds. Ada and Kofi have long records on devnet, Lucía has none, and
+                Bo&apos;s seat is backed by $400 his friend Chidi vouched. You take the fifth seat with a wallet that lives in this browser: no install, no funds of
                 your own, and every button is a real transaction.
               </p>
               <button className={styles.primary} onClick={start} disabled={!wallet || !!busy}>
@@ -205,10 +205,15 @@ export default function DemoPage() {
                         <Link href={`/notch/${r.wallet}`}>{r.name}</Link>
                       </span>
                       <span className={styles.mono}>
-                        {r.key === 'bo' ? 'vouched $60 by Chidi' : r.notches === 0 ? 'no notches yet' : `${r.notches} notches · credit ${dollars(r.creditAvailable)}`}
+                        {r.key === 'bo' ? 'vouched $400 by Chidi' : r.notches === 0 ? 'no notches yet' : `${r.notches} notches · credit ${dollars(r.creditAvailable)}`}
                       </span>
                     </li>
                   ))}
+                <li>
+                  <span className={styles.mono}>·</span>
+                  <span>Lucía</span>
+                  <span className={styles.mono}>brand new · no notches</span>
+                </li>
                 <li className={styles.mine}>
                   <span className={styles.mono}>·</span>
                   <span>You</span>
@@ -243,7 +248,7 @@ export default function DemoPage() {
                             : 'Missed. It will be covered and written into your notch.'}
                   </p>
                   <button className={styles.primary} onClick={pay} disabled={!!busy || paidThisRound || coveredByHoldback || me.seat?.defaulted}>
-                    {busy ?? (paidThisRound ? 'Paid' : 'Pay my $20 turn')}
+                    {busy ?? (paidThisRound ? 'Paid' : `Pay my ${dollars(snap.contribution)} turn`)}
                   </button>
                   <p className={styles.hint}>Or let the timer run out and watch the circle cover your turn — and remember it.</p>
                 </>

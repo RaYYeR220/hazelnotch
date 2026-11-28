@@ -96,11 +96,11 @@ export async function fundIxs(env: EngineEnv, owner: Address, lamports: bigint, 
   return ixs;
 }
 
-/** Faucet for a judge's in-browser wallet: enough SOL for a few seats and $200 of test dollars. */
+/** Faucet for a visitor's in-browser wallet: enough SOL for a few seats and test dollars for a full circle. */
 export async function faucet(env: EngineEnv, owner: Address) {
   const { value } = await env.conn.rpc.getBalance(owner).send();
   const lamports = value < 15_000_000n ? 25_000_000n - value : 0n;
-  const dollars = (await tokenBalance(env, owner)) < 100n * USD ? 200n * USD : 0n;
+  const dollars = (await tokenBalance(env, owner)) < 1_000n * USD ? 1_200n * USD : 0n;
   if (lamports === 0n && dollars === 0n) return null;
   return send(env.conn, env.admin, await fundIxs(env, owner, lamports, dollars));
 }
@@ -111,7 +111,7 @@ export async function ensureBots(env: EngineEnv) {
   for (const k of Object.values(b)) {
     const { value } = await env.conn.rpc.getBalance(k.address).send();
     const lamports = value < 60_000_000n ? 100_000_000n - value : 0n;
-    const dollars = (await tokenBalance(env, k.address)) < 300n * USD ? 1_000n * USD : 0n;
+    const dollars = (await tokenBalance(env, k.address)) < 3_000n * USD ? 10_000n * USD : 0n;
     if (lamports > 0n || dollars > 0n) ixs.push(...(await fundIxs(env, k.address, lamports, dollars)));
   }
   if (ixs.length) await send(env.conn, env.admin, ixs);
@@ -123,17 +123,27 @@ export type DemoPlan = {
   host: Address;
   walker: Address;
   voucher: Address;
+  newcomer: Address;
 };
 
+/** A brand-new member for one demo circle, derived from the circle id. */
+export async function newcomer(env: EngineEnv, circleId: bigint): Promise<KeyPairSigner> {
+  const sk = createHash('sha256').update(env.botSeed).update(`hazelnotch-newcomer:${circleId}`).digest();
+  return createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(sk));
+}
+
 /**
- * A five-seat demo circle: two members with history, one newcomer, one
- * member whose seat is backed by a friend's vouch (and who will walk after
- * taking the pot), and one open seat for the judge.
+ * A five-seat demo circle: two members with long histories (whose credit is
+ * capped, so part of their early pots is still held back), a brand-new member,
+ * a member whose seat is backed by a friend's vouch (and who will walk after
+ * taking the pot), and one open seat for the visitor.
  */
 export async function createDemoCircle(env: EngineEnv, opts: { periodSecs?: number; contribution?: bigint } = {}): Promise<DemoPlan> {
   const b = await ensureBots(env);
   const id = BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000));
-  const contribution = opts.contribution ?? 20n * USD;
+  const contribution = opts.contribution ?? 200n * USD;
+  const fresh = await newcomer(env, id);
+  await send(env.conn, env.admin, await fundIxs(env, fresh.address, 20_000_000n, 5n * contribution));
   const { ix, circle } = await createCircleIx({
     host: b.ada,
     mint: env.mint,
@@ -145,15 +155,15 @@ export async function createDemoCircle(env: EngineEnv, opts: { periodSecs?: numb
     periodSecs: opts.periodSecs ?? 20,
   });
   await send(env.conn, b.ada, [ix]);
-  for (const m of [b.ada, b.kofi, b.bo, b.lucia]) {
+  for (const m of [b.ada, b.kofi, b.bo, fresh]) {
     await send(env.conn, m, [await joinIx({ member: m, circle })]);
   }
   const c = await fetchMaybeCircle(env.conn.rpc, circle);
   if (!c.exists) throw new Error('circle missing after create');
   await send(env.conn, b.chidi, [
-    await vouchIx({ voucher: b.chidi, circle, circleData: c.data, vouchee: b.bo.address, amount: 3n * contribution }),
+    await vouchIx({ voucher: b.chidi, circle, circleData: c.data, vouchee: b.bo.address, amount: 2n * contribution }),
   ]);
-  return { circle, host: b.ada.address, walker: b.bo.address, voucher: b.chidi.address };
+  return { circle, host: b.ada.address, walker: b.bo.address, voucher: b.chidi.address, newcomer: fresh.address };
 }
 
 export type TickResult = { actions: string[]; status: string; round: number };
@@ -171,6 +181,8 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
   const maybe = await fetchMaybeCircle(env.conn.rpc, circle);
   if (!maybe.exists) throw new Error('no such circle');
   let c: Circle = maybe.data;
+  const fresh = await newcomer(env, c.id);
+  byAddr.set(fresh.address, fresh);
   const now = BigInt(Math.floor(Date.now() / 1000));
 
   const attempt = async (label: string, fn: () => Promise<unknown>) => {

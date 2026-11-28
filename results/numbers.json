@@ -14,10 +14,10 @@
   "upfrontMultipleVsCollateral": 9.00121893350402,
   "circlesPerCell": 20000,
   "e2e": {
-    "circle": "GcAPsbgeBr7vZWr16zf3zQ9dp5mLzzwkkGv4hYvumn2j",
-    "seconds": 82,
-    "transactions": 34,
-    "covered": "60000000",
+    "circle": "3AqwQxnfMfUPUNbn5atariTYW8neEdtgthMQKfFPhsoS",
+    "seconds": 85,
+    "transactions": 33,
+    "covered": "400000000",
     "shortfall": "0",
     "defaults": 1
   }

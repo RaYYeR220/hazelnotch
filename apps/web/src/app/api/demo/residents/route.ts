@@ -13,7 +13,6 @@ export async function GET() {
       ['ada', 'Ada'],
       ['kofi', 'Kofi'],
       ['bo', 'Bo'],
-      ['lucia', 'Lucía'],
       ['chidi', 'Chidi'],
     ] as const;
     const recs = await memberRecords(

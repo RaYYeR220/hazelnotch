@@ -36,7 +36,7 @@ Hazelnotch fixes both with one mechanism.
 
 Modeled: 20,000 simulated circles of 8 × $50, members with 0–3 past circles, 10% opportunistic walkers, 2% hardship per round ([assumptions and every other cell](results/sim-summary.md)).
 
-Live: a full five-seat demo circle on devnet ([`GcAPsbge…`](https://explorer.solana.com/address/GcAPsbgeBr7vZWr16zf3zQ9dp5mLzzwkkGv4hYvumn2j?cluster=devnet)) ran end to end in 82 s and 34 transactions; a member walked after taking the pot; their next turn was paid from their own holdback, the $60 after that came out of their friend's vouch, and honest members were short **$0** ([results/e2e-devnet.json](results/e2e-devnet.json)).
+Live: a full five-seat demo circle on devnet ([`3AqwQxnf…`](https://explorer.solana.com/address/3AqwQxnfMfUPUNbn5atariTYW8neEdtgthMQKfFPhsoS?cluster=devnet)) ran end to end in 85 s and 33 transactions; a member walked after taking the pot; their next turn was paid from their own holdback, the $400 after that came out of their friend's vouch, and honest members were short **$0** ([results/e2e-devnet.json](results/e2e-devnet.json)).
 <!-- numbers:end -->
 
 These are produced by `npx tsx scripts/render-numbers.ts` from the files in [`results/`](results); nothing above is typed by hand.

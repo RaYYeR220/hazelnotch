@@ -17,7 +17,7 @@ import {
   SeatStatus,
   readName,
 } from '@hazelnotch/sdk';
-import { bots, type EngineEnv } from '@hazelnotch/engine';
+import { bots, newcomer, type EngineEnv } from '@hazelnotch/engine';
 import { deployment } from './deployment';
 
 const RPC = process.env.RPC_URL ?? 'https://rpc.magicblock.app/devnet';
@@ -72,7 +72,7 @@ export async function circleSnapshot(circle: Address) {
     creditCap: cfg.data.creditCap,
   };
   const now = Math.floor(Date.now() / 1000);
-  const names = await botNames();
+  const names = { ...(await botNames()), [(await newcomer(env, d.id)).address]: 'Lucía' };
   return {
     address: circle,
     name: readName(d.name),
@@ -140,7 +140,7 @@ let namesCache: Promise<Record<string, string>> | null = null;
 export function botNames(): Promise<Record<string, string>> {
   namesCache ??= (async () => {
     const b = await bots(await engineEnv());
-    const pretty: Record<string, string> = { ada: 'Ada', kofi: 'Kofi', chidi: 'Chidi', lucia: 'Lucía', bo: 'Bo' };
+    const pretty: Record<string, string> = { ada: 'Ada', kofi: 'Kofi', chidi: 'Chidi', lucia: 'Lena', bo: 'Bo' };
     return Object.fromEntries(Object.entries(b).map(([k, v]) => [v.address, pretty[k] ?? k]));
   })();
   return namesCache;
