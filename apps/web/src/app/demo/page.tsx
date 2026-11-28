@@ -96,7 +96,17 @@ export default function DemoPage() {
         };
       }
       if (kind === 'notch') return { id: sig, sig, text: `Notch written for ${nameOf(parts[1], s)} through the Solana Attestation Service.` };
-      if (kind === 'seal') return { id: sig, sig, text: `${nameOf(parts[1], s)}'s seat settled: leftover holdback and their share of the reserve paid back.` };
+      if (kind === 'seal') {
+        const who = nameOf(parts[1], s);
+        return {
+          id: sig,
+          sig,
+          text:
+            who === 'You'
+              ? 'Your seat settled: leftover holdback and your share of the reserve paid back.'
+              : `${who}'s seat settled: leftover holdback and their share of the reserve paid back.`,
+        };
+      }
       if (kind === 'release-vouch') return { id: sig, sig, text: `Chidi's vouch for ${nameOf(parts[1], s)} settled: whatever covered the walk is gone, the rest went back.` };
       return null;
     },
