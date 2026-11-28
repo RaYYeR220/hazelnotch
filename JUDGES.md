@@ -23,4 +23,4 @@
 
 6. **Numbers.** The table at the top of the [README](README.md#numbers) is rendered from [`results/`](results) by a script. The model and all of its assumptions are in [`results/sim-summary.md`](results/sim-summary.md); [CLAIMS.md](CLAIMS.md) says which statements are live, reproducible or modeled; [PROOF.md](PROOF.md) lists every transaction of a full circle.
 
-7. **Phone.** The Android app ([`apps/mobile`](apps/mobile)) connects and signs through Seeker Connect / Mobile Wallet Adapter, runs the same demo circle, shows the passport, and joins or vouches by QR. The APK is attached to the GitHub release.
+7. **Phone.** The Android app ([`apps/mobile`](apps/mobile)) connects and signs through Seeker Connect / Mobile Wallet Adapter, runs the same demo circle, shows the passport, and joins or vouches by QR. The APK is attached to the [v0.1.0 release](https://github.com/RaYYeR220/hazelnotch/releases/tag/v0.1.0) (arm64 for phones, universal for emulators).

@@ -2,7 +2,7 @@
 
 **Savings circles that remember.** Every turn you keep becomes a notch — a credit record signed on Solana — and your notches let the next circle hand you more of the pot up front.
 
-**Try it:** [hazelnotch.vercel.app/demo](https://hazelnotch.vercel.app/demo) — take a seat in a live five-person circle on Solana devnet. No wallet, no install, no funds of your own: the page gives you a devnet wallet and test dollars, and every button is a real transaction.
+**Try it:** [hazelnotch.vercel.app/demo](https://hazelnotch.vercel.app/demo) — take a seat in a live five-person circle on Solana devnet. No wallet, no install, no funds of your own: the page gives you a devnet wallet and test dollars, and every button is a real transaction. On Android or Solana Seeker: [download the APK](https://github.com/RaYYeR220/hazelnotch/releases/tag/v0.1.0).
 
 Reviewing? [JUDGES.md](JUDGES.md) is a five-minute path; [PROOF.md](PROOF.md) has every transaction of a full circle; [CLAIMS.md](CLAIMS.md) says what is live, reproducible or modeled; [MOCKS.md](MOCKS.md) draws the line between real and simulated.
 
