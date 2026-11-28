@@ -86,8 +86,17 @@ export default function DemoPage() {
           text: `Round ${r + 1} closed. ${who} took ${taker?.seat ? dollars(taker.seat.received) : '?'} up front; ${dollars(held > 0n ? held : 0n)} held back to pay their remaining turns.`,
         };
       }
-      if (kind === 'inbox') return { id: sig, sig, tone: 'good', text: `${nameOf(parts[1], s)}'s turn was paid from their seat's inbox.` };
-      if (kind === 'seal') return { id: sig, sig, text: `Notch written for ${nameOf(parts[1], s)} through the Solana Attestation Service.` };
+      if (kind === 'inbox') {
+        const who = nameOf(parts[1], s);
+        return {
+          id: sig,
+          sig,
+          tone: 'good',
+          text: who === 'You' ? 'Your turn was paid from your seat’s inbox — you signed nothing.' : `${who}'s turn was paid from their seat's inbox.`,
+        };
+      }
+      if (kind === 'notch') return { id: sig, sig, text: `Notch written for ${nameOf(parts[1], s)} through the Solana Attestation Service.` };
+      if (kind === 'seal') return { id: sig, sig, text: `${nameOf(parts[1], s)}'s seat settled: leftover holdback and their share of the reserve paid back.` };
       if (kind === 'release-vouch') return { id: sig, sig, text: `Chidi's vouch for ${nameOf(parts[1], s)} settled: whatever covered the walk is gone, the rest went back.` };
       return null;
     },
