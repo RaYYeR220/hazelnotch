@@ -1,0 +1,24 @@
+{
+  "headlineCell": "seasoned|n=8|c=50|pWalk=0.1|pShock=0.02|kappa=1|hist=0",
+  "honestLossPer100": {
+    "naive": 3.7610446428571778,
+    "hazelnotch": 1.6773630189317261,
+    "collateral": 0
+  },
+  "lossCut": 0.5540167218920665,
+  "firstTurnUpfront": {
+    "naive": 1,
+    "hazelnotch": 0.9785081972390762,
+    "collateral": 0.10870840987956726
+  },
+  "upfrontMultipleVsCollateral": 9.00121893350402,
+  "circlesPerCell": 20000,
+  "e2e": {
+    "circle": "GcAPsbgeBr7vZWr16zf3zQ9dp5mLzzwkkGv4hYvumn2j",
+    "seconds": 82,
+    "transactions": 34,
+    "covered": "60000000",
+    "shortfall": "0",
+    "defaults": 1
+  }
+}
