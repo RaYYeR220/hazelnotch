@@ -1,0 +1,13 @@
+{
+  "name": "hazelnotch-sim",
+  "private": true,
+  "description": "Monte Carlo model of savings-circle defaults under three payout policies.",
+  "type": "module",
+  "scripts": {
+    "sim": "tsx run.ts",
+    "sim:quick": "tsx run.ts --circles=2000"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}
