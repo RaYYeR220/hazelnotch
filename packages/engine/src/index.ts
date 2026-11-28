@@ -1,0 +1,257 @@
+// Runs demo circles on devnet. Everything here is permissionless on-chain:
+// the crank, the seals and the vouch releases could be sent by anyone. The
+// only privileged key is the test-dollar mint authority used by the faucet.
+
+import { createHash } from 'node:crypto';
+import {
+  address,
+  createKeyPairSignerFromBytes,
+  createKeyPairSignerFromPrivateKeyBytes,
+  type Address,
+  type Instruction,
+  type KeyPairSigner,
+} from '@solana/kit';
+import { getTransferSolInstruction } from '@solana-program/system';
+import {
+  getCreateAssociatedTokenIdempotentInstruction,
+  getMintToCheckedInstruction,
+  TOKEN_PROGRAM_ADDRESS,
+} from '@solana-program/token';
+import {
+  closeRoundIx,
+  configPda,
+  contributeIx,
+  createCircleIx,
+  fetchAllMaybeMember,
+  fetchAllMaybeSeat,
+  fetchConfig,
+  fetchMaybeCircle,
+  joinIx,
+  memberPda,
+  releaseVouchIx,
+  sealSeatIx,
+  seatPda,
+  send,
+  startCircleIx,
+  tokenAccount,
+  vouchIx,
+  vouchPda,
+  fetchAllMaybeVouch,
+  CircleStatus,
+  SeatStatus,
+  VouchStatus,
+  type Circle,
+  type Connection,
+} from '@hazelnotch/sdk';
+
+export const USD = 1_000_000n;
+
+export type EngineEnv = {
+  conn: Connection;
+  /** Pays fees and rent for bots, and is the test-dollar mint authority. */
+  admin: KeyPairSigner;
+  /** 32-byte secret that bot keys are derived from. */
+  botSeed: Uint8Array;
+  mint: Address;
+};
+
+export const BOT_NAMES = ['ada', 'kofi', 'chidi', 'lucia', 'bo'] as const;
+export type BotName = (typeof BOT_NAMES)[number];
+
+export async function bot(env: EngineEnv, name: BotName): Promise<KeyPairSigner> {
+  const sk = createHash('sha256').update(env.botSeed).update(`hazelnotch-bot:${name}`).digest();
+  return createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(sk));
+}
+
+export async function bots(env: EngineEnv): Promise<Record<BotName, KeyPairSigner>> {
+  const out = {} as Record<BotName, KeyPairSigner>;
+  for (const n of BOT_NAMES) out[n] = await bot(env, n);
+  return out;
+}
+
+export async function signerFromJson(json: string): Promise<KeyPairSigner> {
+  return createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(json)));
+}
+
+async function tokenBalance(env: EngineEnv, owner: Address): Promise<bigint> {
+  const ata = await tokenAccount(owner, env.mint, TOKEN_PROGRAM_ADDRESS);
+  try {
+    const { value } = await env.conn.rpc.getTokenAccountBalance(ata).send();
+    return BigInt(value.amount);
+  } catch {
+    return 0n;
+  }
+}
+
+/** Instructions that top a wallet up with devnet SOL and test dollars. */
+export async function fundIxs(env: EngineEnv, owner: Address, lamports: bigint, dollars: bigint): Promise<Instruction[]> {
+  const ata = await tokenAccount(owner, env.mint, TOKEN_PROGRAM_ADDRESS);
+  const ixs: Instruction[] = [];
+  if (lamports > 0n) ixs.push(getTransferSolInstruction({ source: env.admin, destination: owner, amount: lamports }));
+  ixs.push(
+    getCreateAssociatedTokenIdempotentInstruction({ payer: env.admin, ata, owner, mint: env.mint, tokenProgram: TOKEN_PROGRAM_ADDRESS }),
+  );
+  if (dollars > 0n)
+    ixs.push(getMintToCheckedInstruction({ mint: env.mint, token: ata, mintAuthority: env.admin, amount: dollars, decimals: 6 }));
+  return ixs;
+}
+
+/** Faucet for a judge's in-browser wallet: enough SOL for a few seats and $200 of test dollars. */
+export async function faucet(env: EngineEnv, owner: Address) {
+  const { value } = await env.conn.rpc.getBalance(owner).send();
+  const lamports = value < 15_000_000n ? 25_000_000n - value : 0n;
+  const dollars = (await tokenBalance(env, owner)) < 100n * USD ? 200n * USD : 0n;
+  if (lamports === 0n && dollars === 0n) return null;
+  return send(env.conn, env.admin, await fundIxs(env, owner, lamports, dollars));
+}
+
+export async function ensureBots(env: EngineEnv) {
+  const b = await bots(env);
+  const ixs: Instruction[] = [];
+  for (const k of Object.values(b)) {
+    const { value } = await env.conn.rpc.getBalance(k.address).send();
+    const lamports = value < 60_000_000n ? 100_000_000n - value : 0n;
+    const dollars = (await tokenBalance(env, k.address)) < 300n * USD ? 1_000n * USD : 0n;
+    if (lamports > 0n || dollars > 0n) ixs.push(...(await fundIxs(env, k.address, lamports, dollars)));
+  }
+  if (ixs.length) await send(env.conn, env.admin, ixs);
+  return b;
+}
+
+export type DemoPlan = {
+  circle: Address;
+  host: Address;
+  walker: Address;
+  voucher: Address;
+};
+
+/**
+ * A five-seat demo circle: two members with history, one newcomer, one
+ * member whose seat is backed by a friend's vouch (and who will walk after
+ * taking the pot), and one open seat for the judge.
+ */
+export async function createDemoCircle(env: EngineEnv, opts: { periodSecs?: number; contribution?: bigint } = {}): Promise<DemoPlan> {
+  const b = await ensureBots(env);
+  const id = BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000));
+  const contribution = opts.contribution ?? 20n * USD;
+  const { ix, circle } = await createCircleIx({
+    host: b.ada,
+    mint: env.mint,
+    tokenProgram: TOKEN_PROGRAM_ADDRESS,
+    id,
+    name: 'Demo circle',
+    contribution,
+    size: 5,
+    periodSecs: opts.periodSecs ?? 20,
+  });
+  await send(env.conn, b.ada, [ix]);
+  for (const m of [b.ada, b.kofi, b.bo, b.lucia]) {
+    await send(env.conn, m, [await joinIx({ member: m, circle })]);
+  }
+  const c = await fetchMaybeCircle(env.conn.rpc, circle);
+  if (!c.exists) throw new Error('circle missing after create');
+  await send(env.conn, b.chidi, [
+    await vouchIx({ voucher: b.chidi, circle, circleData: c.data, vouchee: b.bo.address, amount: 3n * contribution }),
+  ]);
+  return { circle, host: b.ada.address, walker: b.bo.address, voucher: b.chidi.address };
+}
+
+export type TickResult = { actions: string[]; status: string; round: number };
+
+/**
+ * Advance a circle as far as the rules allow right now: start it when full,
+ * pay bot turns, close rounds, seal seats, release vouches. `walker` stops
+ * paying once it has taken the pot. Safe to call from many viewers at once:
+ * duplicate sends fail on-chain and are ignored.
+ */
+export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Address } = {}): Promise<TickResult> {
+  const actions: string[] = [];
+  const b = await bots(env);
+  const byAddr = new Map<string, KeyPairSigner>(Object.values(b).map((k) => [k.address, k]));
+  const maybe = await fetchMaybeCircle(env.conn.rpc, circle);
+  if (!maybe.exists) throw new Error('no such circle');
+  let c: Circle = maybe.data;
+  const now = BigInt(Math.floor(Date.now() / 1000));
+
+  const attempt = async (label: string, fn: () => Promise<unknown>) => {
+    try {
+      const sig = await fn();
+      actions.push(typeof sig === 'string' ? `${label}:${sig}` : label);
+      return true;
+    } catch (e) {
+      actions.push(`${label}: skipped (${String((e as Error).message ?? e).slice(0, 80)})`);
+      return false;
+    }
+  };
+
+  if (c.status === CircleStatus.Forming && c.joined === c.size) {
+    await attempt('start', async () => send(env.conn, env.admin, [await startCircleIx({ caller: env.admin, circle, circleData: c })]));
+    const started = await fetchMaybeCircle(env.conn.rpc, circle);
+    if (started.exists) c = started.data;
+  }
+
+  if (c.status === CircleStatus.Active) {
+    const members = c.members.slice(0, c.size) as Address[];
+    const seats = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
+    const bit = 1 << c.round;
+    for (let i = 0; i < members.length; i++) {
+      const s = seats[i];
+      const k = byAddr.get(members[i]);
+      if (!k || !s.exists) continue;
+      const seat = s.data;
+      if (seat.paidMask & bit) continue;
+      if (seat.holdback >= c.contribution) continue;
+      if (seat.status === SeatStatus.Defaulted) continue;
+      if (opts.walker && members[i] === opts.walker && seat.status === SeatStatus.Received) continue;
+      await attempt(`pay:${members[i].slice(0, 4)}`, async () => send(env.conn, env.admin, [await contributeIx({ member: k, circle, circleData: c })]));
+    }
+    // Close once nobody honest is still inside the window.
+    const fresh = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
+    const blocking = fresh.some(
+      (s) => s.exists && !(s.data.paidMask & bit) && s.data.holdback < c.contribution && s.data.status !== SeatStatus.Defaulted,
+    );
+    const config = await fetchConfig(env.conn.rpc, await configPda());
+    const pastGrace = now > c.roundDeadline + config.data.graceSecs;
+    if (!blocking || pastGrace) {
+      await attempt(`close:${c.round}`, async () => send(env.conn, env.admin, [await closeRoundIx({ cranker: env.admin, circle, circleData: c })]));
+    }
+    const again = await fetchMaybeCircle(env.conn.rpc, circle);
+    if (again.exists) c = again.data;
+  }
+
+  if (c.status === CircleStatus.Settling || c.status === CircleStatus.Closed) {
+    const config = (await fetchConfig(env.conn.rpc, await configPda())).data;
+    const members = c.members.slice(0, c.size) as Address[];
+    const seats = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
+    if (c.status === CircleStatus.Settling) {
+      for (let i = 0; i < members.length; i++) {
+        const s = seats[i];
+        if (!s.exists || s.data.status === SeatStatus.Sealed) continue;
+        await attempt(`seal:${members[i].slice(0, 4)}`, async () =>
+          send(env.conn, env.admin, [await sealSeatIx({ payer: env.admin, circle, circleData: c, member: members[i], config })]),
+        );
+      }
+    }
+    const voucher = b.chidi.address;
+    for (const vouchee of members) {
+      const v = await fetchAllMaybeVouch(env.conn.rpc, [await vouchPda(circle, voucher, vouchee)]);
+      if (v[0].exists && v[0].data.status === VouchStatus.Pledged) {
+        await attempt(`release-vouch:${vouchee.slice(0, 4)}`, async () =>
+          send(env.conn, env.admin, [await releaseVouchIx({ cranker: env.admin, circle, circleData: c, voucher, vouchee })]),
+        );
+      }
+    }
+    const last = await fetchMaybeCircle(env.conn.rpc, circle);
+    if (last.exists) c = last.data;
+  }
+
+  return { actions, status: CircleStatus[c.status], round: c.round };
+}
+
+/** Credit-relevant view of several members at once. */
+export async function memberRecords(env: EngineEnv, wallets: Address[]) {
+  const recs = await fetchAllMaybeMember(env.conn.rpc, await Promise.all(wallets.map((w) => memberPda(w))));
+  return recs.map((r, i) => ({ wallet: wallets[i], record: r.exists ? r.data : null }));
+}
+
+export { address };

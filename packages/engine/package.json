@@ -1,0 +1,14 @@
+{
+  "name": "@hazelnotch/engine",
+  "version": "0.1.0",
+  "description": "Server-side helpers that run demo circles on devnet: bots, faucet and the permissionless crank",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hazelnotch/sdk": "0.1.0"
+  }
+}

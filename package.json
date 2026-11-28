@@ -1,0 +1,23 @@
+{
+  "name": "hazelnotch",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/web"
+  ],
+  "scripts": {
+    "codegen": "tsx scripts/codegen.ts",
+    "test:program": "cargo +1.97.1 test -p hazelnotch --lib && cargo +1.97.1 test -p hazelnotch-tests -- --test-threads 1",
+    "test:sdk": "npm run test -w @hazelnotch/sdk",
+    "sim": "tsx sim/run.ts"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "^1.5.6",
+    "@codama/renderers-js": "^2.9.1",
+    "@types/node": "^26.6.11",
+    "codama": "^1.11.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

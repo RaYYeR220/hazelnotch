@@ -1,0 +1,2356 @@
+{
+  "address": "FrWB9jjBG8oyi2ksqy2vaGmGHGRKkysszZZrHMM21eY9",
+  "metadata": {
+    "name": "hazelnotch",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Savings circles where every kept turn becomes a portable, program-signed credit record"
+  },
+  "instructions": [
+    {
+      "name": "close_round",
+      "docs": [
+        "Close the current round and pay its recipient. Permissionless: anyone",
+        "can turn the crank once every seat is paid (or covered by its holdback),",
+        "or once the grace period after the deadline has passed.",
+        "",
+        "remaining_accounts: every seat, in join order (writable)."
+      ],
+      "discriminator": [
+        149,
+        14,
+        81,
+        88,
+        230,
+        226,
+        234,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "writable": true
+        },
+        {
+          "name": "recipient_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "recipient_record.wallet",
+                "account": "Member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "contribute",
+      "discriminator": [
+        82,
+        33,
+        68,
+        131,
+        32,
+        0,
+        205,
+        95
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_circle",
+      "discriminator": [
+        186,
+        99,
+        49,
+        131,
+        31,
+        51,
+        13,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  105,
+                  114,
+                  99,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "host"
+              },
+              {
+                "kind": "arg",
+                "path": "args.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CircleArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "attester",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  116,
+                  116,
+                  101,
+                  115,
+                  116,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "ConfigArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "join_circle",
+      "discriminator": [
+        231,
+        168,
+        235,
+        18,
+        99,
+        12,
+        22,
+        7
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "writable": true
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sgt_mint",
+          "optional": true
+        },
+        {
+          "name": "sgt_account",
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "release_vouch",
+      "docs": [
+        "Return a voucher's cash once the seat they backed is sealed, minus",
+        "whatever it had to cover."
+      ],
+      "discriminator": [
+        74,
+        81,
+        28,
+        53,
+        135,
+        202,
+        191,
+        207
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat",
+            "vouch"
+          ]
+        },
+        {
+          "name": "seat",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.vouchee",
+                "account": "Vouch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vouch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  117,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.voucher",
+                "account": "Vouch"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.vouchee",
+                "account": "Vouch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voucher_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vouch.voucher",
+                "account": "Vouch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voucher_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "seal_seat",
+      "docs": [
+        "Settle one seat: hand back anything left in its holdback plus its share",
+        "of the reserve, fold the circle into the member's record, and write the",
+        "notch through the Solana Attestation Service."
+      ],
+      "discriminator": [
+        43,
+        184,
+        56,
+        16,
+        88,
+        119,
+        37,
+        248
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_token",
+          "docs": [
+            "holder are checked in the handler (kept light to fit the SBF stack)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "attester",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  116,
+                  116,
+                  101,
+                  115,
+                  116,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "credential"
+        },
+        {
+          "name": "schema"
+        },
+        {
+          "name": "attestation",
+          "writable": true
+        },
+        {
+          "name": "sas_program",
+          "address": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "start_circle",
+      "docs": [
+        "Fix the payout order and open round 0. The most trusted seat (earned",
+        "credit plus vouched cash) goes first. Anyone can start a full circle;",
+        "the host can start early with the members who joined.",
+        "",
+        "remaining_accounts: for every seat in join order, `[seat, member_record]`."
+      ],
+      "discriminator": [
+        53,
+        52,
+        187,
+        212,
+        217,
+        132,
+        253,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "ConfigArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "vouch",
+      "docs": [
+        "Put cash behind someone's seat before the circle starts. It counts like",
+        "credit when their payout is priced, covers their turns if they walk,",
+        "and comes back when the circle ends."
+      ],
+      "discriminator": [
+        87,
+        240,
+        8,
+        21,
+        219,
+        179,
+        242,
+        177
+      ],
+      "accounts": [
+        {
+          "name": "voucher",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vouch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  117,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "voucher"
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voucher_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "voucher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voucher_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Circle",
+      "discriminator": [
+        27,
+        59,
+        8,
+        117,
+        62,
+        199,
+        222,
+        252
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Member",
+      "discriminator": [
+        54,
+        19,
+        162,
+        21,
+        29,
+        166,
+        17,
+        198
+      ]
+    },
+    {
+      "name": "Seat",
+      "discriminator": [
+        90,
+        228,
+        22,
+        90,
+        162,
+        86,
+        173,
+        26
+      ]
+    },
+    {
+      "name": "Vouch",
+      "discriminator": [
+        151,
+        175,
+        234,
+        54,
+        134,
+        101,
+        175,
+        210
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CircleCreated",
+      "discriminator": [
+        210,
+        110,
+        215,
+        179,
+        247,
+        145,
+        243,
+        135
+      ]
+    },
+    {
+      "name": "CircleSettling",
+      "discriminator": [
+        95,
+        107,
+        43,
+        111,
+        76,
+        61,
+        226,
+        175
+      ]
+    },
+    {
+      "name": "CircleStarted",
+      "discriminator": [
+        196,
+        26,
+        183,
+        226,
+        10,
+        58,
+        135,
+        149
+      ]
+    },
+    {
+      "name": "Contributed",
+      "discriminator": [
+        196,
+        199,
+        157,
+        136,
+        180,
+        222,
+        100,
+        118
+      ]
+    },
+    {
+      "name": "MemberJoined",
+      "discriminator": [
+        156,
+        199,
+        149,
+        88,
+        193,
+        203,
+        191,
+        210
+      ]
+    },
+    {
+      "name": "NotchCut",
+      "discriminator": [
+        235,
+        113,
+        103,
+        57,
+        219,
+        59,
+        108,
+        162
+      ]
+    },
+    {
+      "name": "PotPaid",
+      "discriminator": [
+        19,
+        118,
+        150,
+        89,
+        246,
+        224,
+        67,
+        107
+      ]
+    },
+    {
+      "name": "PotWithheld",
+      "discriminator": [
+        228,
+        106,
+        136,
+        205,
+        4,
+        81,
+        83,
+        23
+      ]
+    },
+    {
+      "name": "TurnCovered",
+      "discriminator": [
+        164,
+        242,
+        175,
+        203,
+        175,
+        171,
+        67,
+        230
+      ]
+    },
+    {
+      "name": "VouchReleased",
+      "discriminator": [
+        87,
+        57,
+        194,
+        136,
+        15,
+        222,
+        167,
+        17
+      ]
+    },
+    {
+      "name": "Vouched",
+      "discriminator": [
+        180,
+        82,
+        0,
+        239,
+        187,
+        252,
+        100,
+        222
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotAdmin",
+      "msg": "Only the config admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "FeeTooHigh",
+      "msg": "Fee is above the 5% ceiling"
+    },
+    {
+      "code": 6002,
+      "name": "MintNotAllowed",
+      "msg": "This mint is not on the stablecoin allowlist"
+    },
+    {
+      "code": 6003,
+      "name": "BadDecimals",
+      "msg": "Circle mints must have 6 decimals"
+    },
+    {
+      "code": 6004,
+      "name": "BadSize",
+      "msg": "A circle needs between 2 and 12 seats"
+    },
+    {
+      "code": 6005,
+      "name": "ZeroContribution",
+      "msg": "Contribution must be greater than zero"
+    },
+    {
+      "code": 6006,
+      "name": "PeriodTooShort",
+      "msg": "Round period must be at least 10 seconds"
+    },
+    {
+      "code": 6007,
+      "name": "NotForming",
+      "msg": "The circle is not accepting members"
+    },
+    {
+      "code": 6008,
+      "name": "CircleFull",
+      "msg": "The circle is full"
+    },
+    {
+      "code": 6009,
+      "name": "NotActive",
+      "msg": "The circle is not running"
+    },
+    {
+      "code": 6010,
+      "name": "NotSettling",
+      "msg": "The circle has not finished its last round"
+    },
+    {
+      "code": 6011,
+      "name": "NotHost",
+      "msg": "Only the host can start the circle before it is full"
+    },
+    {
+      "code": 6012,
+      "name": "SeatListMismatch",
+      "msg": "Pass every seat and its member record, in join order"
+    },
+    {
+      "code": 6013,
+      "name": "AlreadyPaid",
+      "msg": "You already paid this round"
+    },
+    {
+      "code": 6014,
+      "name": "HoldbackCovers",
+      "msg": "Your held-back pot already covers this round"
+    },
+    {
+      "code": 6015,
+      "name": "SeatDefaulted",
+      "msg": "This seat has defaulted"
+    },
+    {
+      "code": 6016,
+      "name": "RoundOpen",
+      "msg": "The round is still open: someone has not paid and the grace period has not passed"
+    },
+    {
+      "code": 6017,
+      "name": "WrongRecipient",
+      "msg": "Wrong recipient for this round"
+    },
+    {
+      "code": 6018,
+      "name": "BadVouch",
+      "msg": "Vouch amount is zero or above what this seat could ever owe"
+    },
+    {
+      "code": 6019,
+      "name": "SelfVouch",
+      "msg": "You cannot vouch for yourself"
+    },
+    {
+      "code": 6020,
+      "name": "AlreadySealed",
+      "msg": "This seat is already sealed"
+    },
+    {
+      "code": 6021,
+      "name": "VouchSettled",
+      "msg": "This vouch is already settled"
+    },
+    {
+      "code": 6022,
+      "name": "SeatNotSealed",
+      "msg": "Seats must be sealed before vouches are released"
+    },
+    {
+      "code": 6023,
+      "name": "SeekerRequired",
+      "msg": "This circle requires a Seeker Genesis Token"
+    },
+    {
+      "code": 6024,
+      "name": "BadSeekerToken",
+      "msg": "Seeker Genesis Token check failed"
+    },
+    {
+      "code": 6025,
+      "name": "SeekerTokenUsed",
+      "msg": "This Seeker Genesis Token already holds a seat in this circle"
+    },
+    {
+      "code": 6026,
+      "name": "BadAttestation",
+      "msg": "Attestation account does not match the expected address"
+    },
+    {
+      "code": 6027,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Circle",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "host",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "contribution",
+            "type": "u64"
+          },
+          {
+            "name": "size",
+            "type": "u8"
+          },
+          {
+            "name": "joined",
+            "type": "u8"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "CircleStatus"
+              }
+            }
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "round_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "started_at",
+            "type": "i64"
+          },
+          {
+            "name": "require_seeker",
+            "type": "bool"
+          },
+          {
+            "name": "members",
+            "docs": [
+              "Member wallets in join order."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                12
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "docs": [
+              "Member wallets in payout order (set at start: most trusted first)."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                12
+              ]
+            }
+          },
+          {
+            "name": "sgt_mints",
+            "docs": [
+              "Seeker Genesis Token mints already seated (one person, one seat)."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                12
+              ]
+            }
+          },
+          {
+            "name": "round_collected",
+            "docs": [
+              "Contributions received for the current round."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "reserve",
+            "type": "u64"
+          },
+          {
+            "name": "reserve_at_settle",
+            "docs": [
+              "Reserve at the moment the last round closed; shared at seal time."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "honest_at_settle",
+            "type": "u8"
+          },
+          {
+            "name": "vouch_total",
+            "type": "u64"
+          },
+          {
+            "name": "paid_out_total",
+            "type": "u64"
+          },
+          {
+            "name": "holdback_total",
+            "type": "u64"
+          },
+          {
+            "name": "covered_total",
+            "type": "u64"
+          },
+          {
+            "name": "shortfall_total",
+            "type": "u64"
+          },
+          {
+            "name": "defaults",
+            "type": "u8"
+          },
+          {
+            "name": "sealed",
+            "type": "u8"
+          },
+          {
+            "name": "vouches_open",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircleArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "contribution",
+            "type": "u64"
+          },
+          {
+            "name": "size",
+            "type": "u8"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "require_seeker",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircleCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "host",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "contribution",
+            "type": "u64"
+          },
+          {
+            "name": "size",
+            "type": "u8"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircleSettling",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "reserve",
+            "type": "u64"
+          },
+          {
+            "name": "shortfall",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircleStarted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "size",
+            "type": "u8"
+          },
+          {
+            "name": "order",
+            "type": {
+              "array": [
+                "pubkey",
+                12
+              ]
+            }
+          },
+          {
+            "name": "first_deadline",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircleStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Forming"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Settling"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Protocol settings and the Solana Attestation Service handles notches are",
+        "written under."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "sas_credential",
+            "docs": [
+              "SAS credential whose authorized signer is this program's attester PDA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sas_schema",
+            "docs": [
+              "SAS schema every notch is written against."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sgt_group",
+            "docs": [
+              "Token group of the Seeker Genesis Token collection (default = no gate)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "mints",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "credit_ratio_bps",
+            "docs": [
+              "Share of on-time payments that turns into credit."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "default_penalty_bps",
+            "docs": [
+              "Credit removed per defaulted dollar."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "credit_cap",
+            "type": "u64"
+          },
+          {
+            "name": "circles_created",
+            "type": "u64"
+          },
+          {
+            "name": "notches_written",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "attester_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sas_credential",
+            "type": "pubkey"
+          },
+          {
+            "name": "sas_schema",
+            "type": "pubkey"
+          },
+          {
+            "name": "sgt_group",
+            "type": "pubkey"
+          },
+          {
+            "name": "mints",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "credit_ratio_bps",
+            "type": "u16"
+          },
+          {
+            "name": "default_penalty_bps",
+            "type": "u16"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "credit_cap",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Contributed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "on_time",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Member",
+      "docs": [
+        "One record per wallet: the canonical history every payout is priced from.",
+        "Notches (SAS attestations) are its portable, third-party-readable export."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "circles_joined",
+            "type": "u32"
+          },
+          {
+            "name": "circles_completed",
+            "type": "u32"
+          },
+          {
+            "name": "turns_kept",
+            "type": "u32"
+          },
+          {
+            "name": "turns_late",
+            "type": "u32"
+          },
+          {
+            "name": "turns_missed",
+            "type": "u32"
+          },
+          {
+            "name": "paid_on_time",
+            "type": "u64"
+          },
+          {
+            "name": "paid_total",
+            "type": "u64"
+          },
+          {
+            "name": "defaults",
+            "type": "u32"
+          },
+          {
+            "name": "defaulted_amount",
+            "type": "u64"
+          },
+          {
+            "name": "vouches_given",
+            "type": "u32"
+          },
+          {
+            "name": "vouches_burned",
+            "type": "u32"
+          },
+          {
+            "name": "credit_in_use",
+            "docs": [
+              "Credit currently backing payouts in circles still running."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "notches",
+            "type": "u32"
+          },
+          {
+            "name": "last_notch",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MemberJoined",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "join_index",
+            "type": "u8"
+          },
+          {
+            "name": "credit_available",
+            "type": "u64"
+          },
+          {
+            "name": "seeker",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NotchCut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "notch",
+            "type": "pubkey"
+          },
+          {
+            "name": "turns_kept",
+            "type": "u16"
+          },
+          {
+            "name": "turns_due",
+            "type": "u16"
+          },
+          {
+            "name": "defaulted",
+            "type": "bool"
+          },
+          {
+            "name": "refund",
+            "type": "u64"
+          },
+          {
+            "name": "credit_line",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PotPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          },
+          {
+            "name": "upfront",
+            "type": "u64"
+          },
+          {
+            "name": "holdback",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "from_credit",
+            "type": "u64"
+          },
+          {
+            "name": "from_vouch",
+            "type": "u64"
+          },
+          {
+            "name": "upfront_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PotWithheld",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Seat",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "join_index",
+            "type": "u8"
+          },
+          {
+            "name": "turn",
+            "docs": [
+              "Payout round (255 until the circle starts)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "SeatStatus"
+              }
+            }
+          },
+          {
+            "name": "defaulted",
+            "docs": [
+              "Defaulted at some point (stays true after sealing)."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "paid_mask",
+            "docs": [
+              "Bit r set: the contribution for round r is in."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "late_mask",
+            "docs": [
+              "Bit r set: it came in after the deadline."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "missed_mask",
+            "docs": [
+              "Bit r set: it never came in and was covered for this seat."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "holdback",
+            "docs": [
+              "Held back from this seat's pot; pays its remaining turns."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "credit_used",
+            "docs": [
+              "Own credit backing this seat's payout (released at seal)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "vouch_in",
+            "docs": [
+              "Cash other people vouched for this seat."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "vouch_used",
+            "docs": [
+              "Vouched cash spent covering this seat."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          },
+          {
+            "name": "received",
+            "type": "u64"
+          },
+          {
+            "name": "paid_total",
+            "type": "u64"
+          },
+          {
+            "name": "paid_on_time",
+            "type": "u64"
+          },
+          {
+            "name": "defaulted_amount",
+            "docs": [
+              "Contributions this seat skipped after taking the pot (the loss it caused)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sgt_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "notch",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeatStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Waiting"
+          },
+          {
+            "name": "Received"
+          },
+          {
+            "name": "Defaulted"
+          },
+          {
+            "name": "Sealed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TurnCovered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "from_holdback",
+            "type": "u64"
+          },
+          {
+            "name": "from_vouch",
+            "type": "u64"
+          },
+          {
+            "name": "from_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "shortfall",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vouch",
+      "docs": [
+        "Cash someone puts behind a member's seat. It stands in for the member's",
+        "future turns if they walk, and comes back when the circle ends."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "voucher",
+            "type": "pubkey"
+          },
+          {
+            "name": "vouchee",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "returned",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "VouchStatus"
+              }
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VouchReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "voucher",
+            "type": "pubkey"
+          },
+          {
+            "name": "vouchee",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "returned",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VouchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pledged"
+          },
+          {
+            "name": "Released"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vouched",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "voucher",
+            "type": "pubkey"
+          },
+          {
+            "name": "vouchee",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

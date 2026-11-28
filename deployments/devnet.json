@@ -1,0 +1,12 @@
+{
+  "cluster": "devnet",
+  "program": "FrWB9jjBG8oyi2ksqy2vaGmGHGRKkysszZZrHMM21eY9",
+  "config": "DLhVbDseknLoV3VCsof8vP8XxEmm3hS2nhvDTK4mgTF8",
+  "attester": "3Knmim1HRmFFqBVWVLcSPxesvQz4VQcdxqN2cif3JK3j",
+  "admin": "5Wjaim5QYk35rphZSv6ioGhdsTypeb4fXYsMunpRCKxn",
+  "sasProgram": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG",
+  "sasCredential": "n1EY7QHa3FpVNhLHZnw5byBjXp96H1suWLVrgs9kBCF",
+  "sasSchema": "9azNjD2yzdzevpGmYkhKHc62nYrJANR5JbVYoUoNyJX8",
+  "testUsdMint": "4GEbkGqGpwvKWZMCdv7WnvoFyqhPR7hAGea21TwtYZrH",
+  "circleUsdc": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+}
