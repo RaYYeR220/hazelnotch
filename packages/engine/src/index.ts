@@ -184,12 +184,23 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
     }
   };
 
+  const stage = async (name: string, fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (e) {
+      actions.push(`${name}: skipped (${String((e as Error).message ?? e).slice(0, 80)})`);
+    }
+  };
+
+  await stage('start', async () => {
   if (c.status === CircleStatus.Forming && c.joined === c.size) {
     await attempt('start', async () => send(env.conn, env.admin, [await startCircleIx({ caller: env.admin, circle, circleData: c })]));
     const started = await fetchMaybeCircle(env.conn.rpc, circle);
     if (started.exists) c = started.data;
   }
+  });
 
+  await stage('round', async () => {
   if (c.status === CircleStatus.Active) {
     const members = c.members.slice(0, c.size) as Address[];
     const seats = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
@@ -218,7 +229,9 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
     const again = await fetchMaybeCircle(env.conn.rpc, circle);
     if (again.exists) c = again.data;
   }
+  });
 
+  await stage('settle', async () => {
   if (c.status === CircleStatus.Settling || c.status === CircleStatus.Closed) {
     const config = (await fetchConfig(env.conn.rpc, await configPda())).data;
     const members = c.members.slice(0, c.size) as Address[];
@@ -244,6 +257,7 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
     const last = await fetchMaybeCircle(env.conn.rpc, circle);
     if (last.exists) c = last.data;
   }
+  });
 
   return { actions, status: CircleStatus[c.status], round: c.round };
 }

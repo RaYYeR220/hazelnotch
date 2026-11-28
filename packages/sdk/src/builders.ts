@@ -1,7 +1,7 @@
 // Instruction builders that fill in every PDA and the remaining-account lists
 // the program expects, so callers only name people and circles.
 
-import { AccountRole, type Address, type Instruction, type TransactionSigner } from '@solana/kit';
+import { AccountRole, type Address, type Instruction, type ReadonlyUint8Array, type TransactionSigner } from '@solana/kit';
 import { ASSOCIATED_TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import {
   getCloseRoundInstruction,
@@ -40,7 +40,6 @@ export function readName(bytes: ReadonlyUint8Array): string {
   const end = bytes.indexOf(0);
   return new TextDecoder().decode(bytes.subarray(0, end === -1 ? bytes.length : end));
 }
-type ReadonlyUint8Array = Readonly<Uint8Array>;
 
 export async function createCircleIx(args: {
   host: TransactionSigner;
