@@ -177,7 +177,7 @@ export default function DemoPage() {
             <div className={styles.placeholder}>
               <h1>Run a savings circle.</h1>
               <p>
-                Five seats, $200 a turn in test dollars, a new round every 20 seconds. Ada and Kofi have long records on devnet, Lucía has none, and
+                Five seats, $200 a turn in test dollars, a new round every 25 seconds. Ada and Kofi have long records on devnet, Lucía has none, and
                 Bo&apos;s seat is backed by $400 his friend Chidi vouched. You take the fifth seat with a wallet that lives in this browser: no install, no funds of
                 your own, and every button is a real transaction.
               </p>
