@@ -268,6 +268,7 @@ fn guards() {
     Env::expect_err(env.create_circle(host, C, 13, 60, false), "BadSize");
     Env::expect_err(env.create_circle(host, 0, 3, 60, false), "ZeroContribution");
     Env::expect_err(env.create_circle(host, C, 3, 5, false), "PeriodTooShort");
+    Env::expect_err(env.create_circle(host, C, 3, 31 * 24 * 3600, false), "PeriodTooLong");
     Env::expect_err(env.create_circle(host, C, 3, 60, true), "SeekerRequired");
 
     // Fees are capped at 5%.
@@ -396,4 +397,80 @@ fn turns_paid_from_the_seat_inbox() {
     env.withdraw_inbox(&circle, &ms[2], C / 2).unwrap();
     assert_eq!(env.balance(&env.ata(&ms[2].pubkey())) - before, C / 2);
     assert_eq!(env.balance(&inbox), 0);
+}
+
+/// A recipient who misses their own round only takes one turn less: their pot
+/// pays their own turn. Nobody else is short and it is not a default.
+#[test]
+fn missing_your_own_turn_costs_one_turn_not_the_pot() {
+    let mut env = Env::new();
+    let ms = members(&mut env, 3, 1_000 * USD);
+    let circle = env.create_circle(&ms[0], C, 3, 60, false).unwrap();
+    for m in &ms {
+        env.join(&circle, m).unwrap();
+    }
+    env.start(&circle, &ms[0]).unwrap();
+    // Round 1 belongs to ms[0]; only the others pay.
+    env.contribute(&circle, &ms[1]).unwrap();
+    env.contribute(&circle, &ms[2]).unwrap();
+    Env::expect_err(env.close_round(&circle, &ms[1]), "RoundOpen");
+    env.advance(60 + 31);
+    let before = env.balance(&env.ata(&ms[0].pubkey()));
+    env.close_round(&circle, &ms[1]).unwrap();
+    let s = env.seat(&circle, &ms[0].pubkey());
+    assert!(!s.defaulted, "missing your own turn is not a walk");
+    assert_eq!(s.status, SeatStatus::Received);
+    assert_eq!(s.pot, 2 * C, "the pot is two turns: their own came out of it");
+    // pot 100, fee 1, still owes 100 with no credit -> held back 99 (all it can)
+    assert_eq!(env.balance(&env.ata(&ms[0].pubkey())) - before, s.received);
+    let c = env.circle(&circle);
+    assert_eq!(c.shortfall_total, 0);
+    assert_eq!(c.defaults, 0);
+}
+
+/// Vouched cash can always come back from a circle that never starts: the host
+/// any time, anyone after three days.
+#[test]
+fn vouch_comes_back_from_a_circle_that_never_starts() {
+    let mut env = Env::new();
+    let ms = members(&mut env, 2, 1_000 * USD);
+    let voucher = members(&mut env, 1, 1_000 * USD).pop().unwrap();
+    let stranger = env.user();
+    let circle = env.create_circle(&ms[0], C, 3, 60, false).unwrap();
+    env.join(&circle, &ms[1]).unwrap();
+    env.vouch(&circle, &voucher, &ms[1].pubkey(), C).unwrap();
+    let before = env.balance(&env.ata(&voucher.pubkey()));
+    Env::expect_err(env.refund_forming_vouch(&circle, &voucher.pubkey(), &ms[1].pubkey(), &stranger), "NotHost");
+    env.advance(3 * 24 * 3600 + 1);
+    env.refund_forming_vouch(&circle, &voucher.pubkey(), &ms[1].pubkey(), &stranger).unwrap();
+    assert_eq!(env.balance(&env.ata(&voucher.pubkey())) - before, C);
+    assert_eq!(env.seat(&circle, &ms[1].pubkey()).vouch_in, 0);
+    assert_eq!(env.circle(&circle).vouches_open, 0);
+    Env::expect_err(env.refund_forming_vouch(&circle, &voucher.pubkey(), &ms[1].pubkey(), &ms[0]), "VouchSettled");
+}
+
+/// Sealing moves the money; the notch is written separately. A failed or
+/// missing attestation can never hold anyone's refund hostage.
+#[test]
+fn a_notch_failure_never_locks_funds() {
+    let mut env = Env::new();
+    let ms = members(&mut env, 2, 1_000 * USD);
+    let circle = env.create_circle(&ms[0], C, 2, 60, false).unwrap();
+    for m in &ms {
+        env.join(&circle, m).unwrap();
+    }
+    env.start(&circle, &ms[0]).unwrap();
+    env.run_rounds(&circle, &ms.iter().collect::<Vec<_>>(), &[], &ms[0]);
+    Env::expect_err(env.write_notch(&circle, &ms[0].pubkey(), &ms[0], env.schema), "SeatNotSealed");
+    for m in &ms {
+        env.seal_only(&circle, &m.pubkey(), &ms[1]).unwrap();
+    }
+    assert_eq!(env.circle(&circle).status, CircleStatus::Closed);
+    assert_eq!(env.balance(&a(&env.circle(&circle).vault)), 0, "every dollar out before any notch exists");
+    // A wrong schema is refused, the right one works, and only once.
+    Env::expect_err(env.write_notch(&circle, &ms[0].pubkey(), &ms[0], Address::new_unique()), "");
+    env.write_notch(&circle, &ms[0].pubkey(), &ms[0], env.schema).unwrap();
+    assert!(env.write_notch(&circle, &ms[0].pubkey(), &ms[1], env.schema).is_err());
+    assert_eq!(env.member(&ms[0].pubkey()).notches, 1);
+    assert_eq!(env.config().notches_written, 1);
 }

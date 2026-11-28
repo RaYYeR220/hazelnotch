@@ -34,6 +34,8 @@ import {
   memberPda,
   releaseVouchIx,
   sealSeatIx,
+  writeNotchIx,
+  notchPda,
   seatPda,
   send,
   startCircleIx,
@@ -277,9 +279,21 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
         const s = seats[i];
         if (!s.exists || s.data.status === SeatStatus.Sealed) continue;
         await attempt(`seal:${members[i].slice(0, 4)}`, async () =>
-          send(env.conn, env.admin, [await sealSeatIx({ payer: env.admin, circle, circleData: c, member: members[i], config })]),
+          send(env.conn, env.admin, [await sealSeatIx({ payer: env.admin, circle, circleData: c, member: members[i] })]),
         );
       }
+    }
+    // Notches are written separately so a slow or failing attestation never holds money.
+    const sealedNow = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
+    for (let i = 0; i < members.length; i++) {
+      const st = sealedNow[i];
+      if (!st.exists || st.data.status !== SeatStatus.Sealed) continue;
+      const notch = await notchPda(config.sasCredential, config.sasSchema, await seatPda(circle, members[i]));
+      const { value } = await env.conn.rpc.getAccountInfo(notch, { encoding: 'base64' }).send();
+      if (value) continue;
+      await attempt(`notch:${members[i].slice(0, 4)}`, async () =>
+        send(env.conn, env.admin, [await writeNotchIx({ payer: env.admin, circle, member: members[i], config })]),
+      );
     }
     const voucher = b.chidi.address;
     for (const vouchee of members) {

@@ -20,6 +20,7 @@ pub const USD: u64 = 1_000_000;
 pub const TOKEN_PROGRAM: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 pub const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 pub const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
+pub const UPGRADEABLE_LOADER: &str = "BPFLoaderUpgradeab1e11111111111111111111111";
 
 pub fn a(p: &APubkey) -> Address {
     Address::new_from_array(p.to_bytes())
@@ -270,19 +271,43 @@ impl Env {
         }
     }
 
-    fn init_config(&mut self, sgt_group: Address) {
-        let admin = self.admin.insecure_clone();
+    pub fn program_data(&self) -> Address {
+        pda(&[program_id().as_ref()], &addr(UPGRADEABLE_LOADER))
+    }
+
+    /// LiteSVM deploys with no upgrade authority; give it one, as a real deploy has.
+    fn set_upgrade_authority(&mut self, authority: &Address) {
+        let pd = self.program_data();
+        let mut acc = self.svm.get_account(&pd).expect("programdata");
+        // ProgramData { slot: u64, upgrade_authority_address: Option<Pubkey> } after a u32 tag
+        acc.data[12] = 1;
+        acc.data[13..45].copy_from_slice(authority.as_ref());
+        self.svm.set_account(pd, acc).unwrap();
+    }
+
+    pub fn init_config_as(&mut self, who: &Keypair, sgt_group: Address) -> Result<u64, String> {
         let i = ix(
             hazelnotch::instruction::InitConfig { args: self.config_args(sgt_group) },
             hazelnotch::accounts::InitConfig {
-                admin: ap(&admin.pubkey()),
+                admin: ap(&who.pubkey()),
+                program_data: ap(&self.program_data()),
                 config: ap(&self.config),
                 attester: ap(&self.attester),
                 system_program: ap(&addr(SYSTEM_PROGRAM)),
             },
             vec![],
         );
-        self.send(&[i], &[&admin]).expect("init config");
+        self.send(&[i], &[who])
+    }
+
+    fn init_config(&mut self, sgt_group: Address) {
+        let admin = self.admin.insecure_clone();
+        self.set_upgrade_authority(&admin.pubkey());
+        // Someone who is not the upgrade authority cannot claim the config.
+        let squatter = self.user();
+        let err = self.init_config_as(&squatter, sgt_group).unwrap_err();
+        assert!(err.contains("NotAdmin"), "{err}");
+        self.init_config_as(&admin, sgt_group).expect("init config");
     }
 
     pub fn update_config(&mut self, args: ConfigArgs) -> Result<u64, String> {
@@ -463,7 +488,14 @@ impl Env {
         )
     }
 
+    /// Seal the seat and write its notch (two instructions, as in production).
     pub fn seal(&mut self, circle: &Address, member: &Address, payer: &Keypair) -> Result<u64, String> {
+        let cu = self.seal_only(circle, member, payer)?;
+        let cu2 = self.write_notch(circle, member, payer, self.schema)?;
+        Ok(cu + cu2)
+    }
+
+    pub fn seal_only(&mut self, circle: &Address, member: &Address, payer: &Keypair) -> Result<u64, String> {
         let c = self.circle(circle);
         let i = ix(
             hazelnotch::instruction::SealSeat {},
@@ -477,9 +509,24 @@ impl Env {
                 vault: c.vault,
                 mint: c.mint,
                 token_program: c.token_program,
+            },
+            vec![],
+        );
+        self.send(&[i], &[payer])
+    }
+
+    pub fn write_notch(&mut self, circle: &Address, member: &Address, payer: &Keypair, schema: Address) -> Result<u64, String> {
+        let i = ix(
+            hazelnotch::instruction::WriteNotch {},
+            hazelnotch::accounts::WriteNotch {
+                payer: ap(&payer.pubkey()),
+                config: ap(&self.config),
+                circle: ap(circle),
+                seat: ap(&self.seat_key(circle, member)),
+                member_record: ap(&self.member_key(member)),
                 attester: ap(&self.attester),
                 credential: ap(&self.credential),
-                schema: ap(&self.schema),
+                schema: ap(&schema),
                 attestation: ap(&self.notch_key(circle, member)),
                 sas_program: SAS_PROGRAM_ID,
                 system_program: ap(&addr(SYSTEM_PROGRAM)),
@@ -487,6 +534,25 @@ impl Env {
             vec![],
         );
         self.send(&[i], &[payer])
+    }
+
+    pub fn refund_forming_vouch(&mut self, circle: &Address, voucher: &Address, vouchee: &Address, caller: &Keypair) -> Result<u64, String> {
+        let c = self.circle(circle);
+        let i = ix(
+            hazelnotch::instruction::RefundFormingVouch {},
+            hazelnotch::accounts::RefundFormingVouch {
+                caller: ap(&caller.pubkey()),
+                circle: ap(circle),
+                seat: ap(&self.seat_key(circle, vouchee)),
+                vouch: ap(&pda(&[SEED_VOUCH, circle.as_ref(), voucher.as_ref(), vouchee.as_ref()], &program_id())),
+                voucher_token: ap(&self.ata(voucher)),
+                vault: c.vault,
+                mint: c.mint,
+                token_program: c.token_program,
+            },
+            vec![],
+        );
+        self.send(&[i], &[caller])
     }
 
     pub fn release_vouch(&mut self, circle: &Address, voucher: &Address, vouchee: &Address, cranker: &Keypair) -> Result<u64, String> {

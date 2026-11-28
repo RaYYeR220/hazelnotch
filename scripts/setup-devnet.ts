@@ -1,7 +1,7 @@
 // One-time devnet setup: a test dollar mint, the SAS credential + schema that
 // notches are written under, and the program config. Idempotent: re-running
 // skips whatever already exists.
-import { address, type Address } from '@solana/kit';
+import { address, getAddressEncoder, getProgramDerivedAddress, type Address } from '@solana/kit';
 import { getCreateAccountInstruction, getTransferSolInstruction } from '@solana-program/system';
 import { getInitializeMint2Instruction, getMintSize, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import {
@@ -73,9 +73,15 @@ if (!(await exists(schema))) {
 const config = await configPda();
 const existing = await fetchMaybeConfig(conn.rpc, config);
 if (!existing.exists) {
-  await send(conn, admin, [
+  // Only the program's upgrade authority (the deployer) may create the config.
+  const [programData] = await getProgramDerivedAddress({
+    programAddress: address('BPFLoaderUpgradeab1e11111111111111111111111'),
+    seeds: [getAddressEncoder().encode(address('FrWB9jjBG8oyi2ksqy2vaGmGHGRKkysszZZrHMM21eY9'))],
+  });
+  await send(conn, deployer, [
     getInitConfigInstruction({
-      admin,
+      admin: deployer,
+      programData,
       config,
       attester,
       systemProgram: SYSTEM_PROGRAM_ID,

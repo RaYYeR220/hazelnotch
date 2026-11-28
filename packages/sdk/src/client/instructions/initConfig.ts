@@ -16,8 +16,8 @@ export const INIT_CONFIG_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([23,
 
 export function getInitConfigDiscriminatorBytes(): ReadonlyUint8Array { return fixEncoderSize(getBytesEncoder(), 8).encode(INIT_CONFIG_DISCRIMINATOR); }
 
-export type InitConfigInstruction<TProgram extends string = typeof HAZELNOTCH_PROGRAM_ADDRESS, TAccountAdmin extends string | AccountMeta<string> = string, TAccountConfig extends string | AccountMeta<string> = string, TAccountAttester extends string | AccountMeta<string> = string, TAccountSystemProgram extends string | AccountMeta<string> = "11111111111111111111111111111111", TRemainingAccounts extends readonly AccountMeta<string>[] = []> =
-Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array> & InstructionWithAccounts<[TAccountAdmin extends string ? WritableSignerAccount<TAccountAdmin> & AccountSignerMeta<TAccountAdmin> : TAccountAdmin, TAccountConfig extends string ? WritableAccount<TAccountConfig> : TAccountConfig, TAccountAttester extends string ? ReadonlyAccount<TAccountAttester> : TAccountAttester, TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram, ...TRemainingAccounts]>;
+export type InitConfigInstruction<TProgram extends string = typeof HAZELNOTCH_PROGRAM_ADDRESS, TAccountAdmin extends string | AccountMeta<string> = string, TAccountProgramData extends string | AccountMeta<string> = string, TAccountConfig extends string | AccountMeta<string> = string, TAccountAttester extends string | AccountMeta<string> = string, TAccountSystemProgram extends string | AccountMeta<string> = "11111111111111111111111111111111", TRemainingAccounts extends readonly AccountMeta<string>[] = []> =
+Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array> & InstructionWithAccounts<[TAccountAdmin extends string ? WritableSignerAccount<TAccountAdmin> & AccountSignerMeta<TAccountAdmin> : TAccountAdmin, TAccountProgramData extends string ? ReadonlyAccount<TAccountProgramData> : TAccountProgramData, TAccountConfig extends string ? WritableAccount<TAccountConfig> : TAccountConfig, TAccountAttester extends string ? ReadonlyAccount<TAccountAttester> : TAccountAttester, TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram, ...TRemainingAccounts]>;
 
 export type InitConfigInstructionData = { discriminator: ReadonlyUint8Array; args: ConfigParams;  };
 
@@ -35,15 +35,21 @@ export function getInitConfigInstructionDataCodec(): FixedSizeCodec<InitConfigIn
     return combineCodec(getInitConfigInstructionDataEncoder(), getInitConfigInstructionDataDecoder());
 }
 
-export type InitConfigAsyncInput<TAccountAdmin extends InstructionSignerInput = InstructionSignerInput, TAccountConfig extends InstructionAccountInput = InstructionAccountInput, TAccountAttester extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
-  admin: TAccountAdmin;
+export type InitConfigAsyncInput<TAccountAdmin extends InstructionSignerInput = InstructionSignerInput, TAccountProgramData extends InstructionAccountInput = InstructionAccountInput, TAccountConfig extends InstructionAccountInput = InstructionAccountInput, TAccountAttester extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
+  /**
+ * Must be the program's upgrade authority, so nobody can claim the
+ * config between deploy and setup.
+ */
+admin: TAccountAdmin;
+/** authority are checked in the handler. */
+programData: TAccountProgramData;
 config?: TAccountConfig;
 attester?: TAccountAttester;
 systemProgram?: TAccountSystemProgram;
 args: InitConfigInstructionDataArgs["args"];
 }
 
-export async function getInitConfigInstructionAsync<TAccountAdmin extends InstructionSignerInput, TAccountConfig extends InstructionAccountInput, TAccountAttester extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof HAZELNOTCH_PROGRAM_ADDRESS>(input: InitConfigAsyncInput<TAccountAdmin, TAccountConfig, TAccountAttester, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): Promise<InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>> {
+export async function getInitConfigInstructionAsync<TAccountAdmin extends InstructionSignerInput, TAccountProgramData extends InstructionAccountInput, TAccountConfig extends InstructionAccountInput, TAccountAttester extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof HAZELNOTCH_PROGRAM_ADDRESS>(input: InitConfigAsyncInput<TAccountAdmin, TAccountProgramData, TAccountConfig, TAccountAttester, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): Promise<InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountProgramData, InstructionAccountInputAddress<TAccountProgramData>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>> {
   // Program address.
 const programAddressInput = config?.programAddress ?? HAZELNOTCH_PROGRAM_ADDRESS;
 const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
@@ -52,7 +58,7 @@ const programAddress = typeof programAddressInput === 'string' ? programAddressI
 const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
 
  // Original accounts.
-const originalAccounts = { admin: { value: input.admin ?? null, isSigner: true, isWritable: true }, config: { value: input.config ?? null, isSigner: false, isWritable: true }, attester: { value: input.attester ?? null, isSigner: false, isWritable: false }, systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false } }
+const originalAccounts = { admin: { value: input.admin ?? null, isSigner: true, isWritable: true }, programData: { value: input.programData ?? null, isSigner: false, isWritable: false }, config: { value: input.config ?? null, isSigner: false, isWritable: true }, attester: { value: input.attester ?? null, isSigner: false, isWritable: false }, systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false } }
 const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
 
@@ -71,18 +77,24 @@ if (!accounts.systemProgram.value) {
 accounts.systemProgram.value = "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
 }
 
-return Object.freeze({ accounts: [getAccountMeta("admin", accounts.admin), getAccountMeta("config", accounts.config), getAccountMeta("attester", accounts.attester), getAccountMeta("systemProgram", accounts.systemProgram)], data: getInitConfigInstructionDataEncoder().encode(args as InitConfigInstructionDataArgs), programAddress } as InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>);
+return Object.freeze({ accounts: [getAccountMeta("admin", accounts.admin), getAccountMeta("programData", accounts.programData), getAccountMeta("config", accounts.config), getAccountMeta("attester", accounts.attester), getAccountMeta("systemProgram", accounts.systemProgram)], data: getInitConfigInstructionDataEncoder().encode(args as InitConfigInstructionDataArgs), programAddress } as InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountProgramData, InstructionAccountInputAddress<TAccountProgramData>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>);
 }
 
-export type InitConfigInput<TAccountAdmin extends InstructionSignerInput = InstructionSignerInput, TAccountConfig extends InstructionAccountInput = InstructionAccountInput, TAccountAttester extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
-  admin: TAccountAdmin;
+export type InitConfigInput<TAccountAdmin extends InstructionSignerInput = InstructionSignerInput, TAccountProgramData extends InstructionAccountInput = InstructionAccountInput, TAccountConfig extends InstructionAccountInput = InstructionAccountInput, TAccountAttester extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
+  /**
+ * Must be the program's upgrade authority, so nobody can claim the
+ * config between deploy and setup.
+ */
+admin: TAccountAdmin;
+/** authority are checked in the handler. */
+programData: TAccountProgramData;
 config: TAccountConfig;
 attester: TAccountAttester;
 systemProgram?: TAccountSystemProgram;
 args: InitConfigInstructionDataArgs["args"];
 }
 
-export function getInitConfigInstruction<TAccountAdmin extends InstructionSignerInput, TAccountConfig extends InstructionAccountInput, TAccountAttester extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof HAZELNOTCH_PROGRAM_ADDRESS>(input: InitConfigInput<TAccountAdmin, TAccountConfig, TAccountAttester, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>> {
+export function getInitConfigInstruction<TAccountAdmin extends InstructionSignerInput, TAccountProgramData extends InstructionAccountInput, TAccountConfig extends InstructionAccountInput, TAccountAttester extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof HAZELNOTCH_PROGRAM_ADDRESS>(input: InitConfigInput<TAccountAdmin, TAccountProgramData, TAccountConfig, TAccountAttester, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountProgramData, InstructionAccountInputAddress<TAccountProgramData>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>> {
   // Program address.
 const programAddressInput = config?.programAddress ?? HAZELNOTCH_PROGRAM_ADDRESS;
 const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
@@ -91,7 +103,7 @@ const programAddress = typeof programAddressInput === 'string' ? programAddressI
 const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
 
  // Original accounts.
-const originalAccounts = { admin: { value: input.admin ?? null, isSigner: true, isWritable: true }, config: { value: input.config ?? null, isSigner: false, isWritable: true }, attester: { value: input.attester ?? null, isSigner: false, isWritable: false }, systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false } }
+const originalAccounts = { admin: { value: input.admin ?? null, isSigner: true, isWritable: true }, programData: { value: input.programData ?? null, isSigner: false, isWritable: false }, config: { value: input.config ?? null, isSigner: false, isWritable: true }, attester: { value: input.attester ?? null, isSigner: false, isWritable: false }, systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false } }
 const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
 
@@ -104,21 +116,27 @@ if (!accounts.systemProgram.value) {
 accounts.systemProgram.value = "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
 }
 
-return Object.freeze({ accounts: [getAccountMeta("admin", accounts.admin), getAccountMeta("config", accounts.config), getAccountMeta("attester", accounts.attester), getAccountMeta("systemProgram", accounts.systemProgram)], data: getInitConfigInstructionDataEncoder().encode(args as InitConfigInstructionDataArgs), programAddress } as InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>);
+return Object.freeze({ accounts: [getAccountMeta("admin", accounts.admin), getAccountMeta("programData", accounts.programData), getAccountMeta("config", accounts.config), getAccountMeta("attester", accounts.attester), getAccountMeta("systemProgram", accounts.systemProgram)], data: getInitConfigInstructionDataEncoder().encode(args as InitConfigInstructionDataArgs), programAddress } as InitConfigInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountAdmin, InstructionAccountInputAddress<TAccountAdmin>>, ResolvedInstructionAccountMeta<TAccountProgramData, InstructionAccountInputAddress<TAccountProgramData>>, ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>, ResolvedInstructionAccountMeta<TAccountAttester, InstructionAccountInputAddress<TAccountAttester>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>);
 }
 
 export type ParsedInitConfigInstruction<TProgram extends string = typeof HAZELNOTCH_PROGRAM_ADDRESS, TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[]> = { programAddress: Address<TProgram>;
 accounts: {
+/**
+ * Must be the program's upgrade authority, so nobody can claim the
+ * config between deploy and setup.
+ */
 admin: TAccountMetas[0];
-config: TAccountMetas[1];
-attester: TAccountMetas[2];
-systemProgram: TAccountMetas[3];
+/** authority are checked in the handler. */
+programData: TAccountMetas[1];
+config: TAccountMetas[2];
+attester: TAccountMetas[3];
+systemProgram: TAccountMetas[4];
 };
 data: InitConfigInstructionData; };
 
 export function parseInitConfigInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>): ParsedInitConfigInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
-  throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, { actualAccountMetas: instruction.accounts.length, expectedAccountMetas: 4 });
+  if (instruction.accounts.length < 5) {
+  throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, { actualAccountMetas: instruction.accounts.length, expectedAccountMetas: 5 });
 }
 let accountIndex = 0;
 const getNextAccount = () => {
@@ -126,5 +144,5 @@ const getNextAccount = () => {
   accountIndex += 1;
   return accountMeta;
 }
-  return { programAddress: instruction.programAddress, accounts: { admin: getNextAccount(), config: getNextAccount(), attester: getNextAccount(), systemProgram: getNextAccount() }, data: getInitConfigInstructionDataDecoder().decode(instruction.data) };
+  return { programAddress: instruction.programAddress, accounts: { admin: getNextAccount(), programData: getNextAccount(), config: getNextAccount(), attester: getNextAccount(), systemProgram: getNextAccount() }, data: getInitConfigInstructionDataDecoder().decode(instruction.data) };
 }

@@ -322,8 +322,18 @@
       "accounts": [
         {
           "name": "admin",
+          "docs": [
+            "Must be the program's upgrade authority, so nobody can claim the",
+            "config between deploy and setup."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "authority are checked in the handler."
+          ]
         },
         {
           "name": "config",
@@ -558,6 +568,111 @@
       "args": []
     },
     {
+      "name": "refund_forming_vouch",
+      "docs": [
+        "Give a vouch back while the circle is still forming: the host can do it",
+        "any time, anyone can once the circle has sat unstarted for three days.",
+        "Vouched cash can never be stranded by a circle that never starts."
+      ],
+      "discriminator": [
+        167,
+        185,
+        213,
+        82,
+        69,
+        235,
+        21,
+        0
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat",
+            "vouch"
+          ]
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.vouchee",
+                "account": "Vouch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vouch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  117,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.voucher",
+                "account": "Vouch"
+              },
+              {
+                "kind": "account",
+                "path": "vouch.vouchee",
+                "account": "Vouch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voucher_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "release_vouch",
       "docs": [
         "Return a voucher's cash once the seat they backed is sealed, minus",
@@ -688,8 +803,8 @@
       "name": "seal_seat",
       "docs": [
         "Settle one seat: hand back anything left in its holdback plus its share",
-        "of the reserve, fold the circle into the member's record, and write the",
-        "notch through the Solana Attestation Service."
+        "of the reserve and fold the circle into the member's record. Money never",
+        "waits on the attestation: the notch is written by `write_notch`."
       ],
       "discriminator": [
         43,
@@ -704,12 +819,10 @@
       "accounts": [
         {
           "name": "payer",
-          "writable": true,
           "signer": true
         },
         {
           "name": "config",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -786,7 +899,7 @@
         {
           "name": "member_token",
           "docs": [
-            "holder are checked in the handler (kept light to fit the SBF stack)."
+            "holder are checked in the handler."
           ],
           "writable": true
         },
@@ -799,44 +912,6 @@
         },
         {
           "name": "token_program"
-        },
-        {
-          "name": "attester",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  97,
-                  116,
-                  116,
-                  101,
-                  115,
-                  116,
-                  101,
-                  114
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "credential"
-        },
-        {
-          "name": "schema"
-        },
-        {
-          "name": "attestation",
-          "writable": true
-        },
-        {
-          "name": "sas_program",
-          "address": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG"
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -1148,6 +1223,144 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "write_notch",
+      "docs": [
+        "Write a sealed seat's notch through the Solana Attestation Service.",
+        "Permissionless and separate from `seal_seat`, so funds never depend on",
+        "the attestation; SAS itself refuses a second notch for the same seat."
+      ],
+      "discriminator": [
+        1,
+        41,
+        226,
+        79,
+        136,
+        46,
+        193,
+        131
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "attester",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  116,
+                  116,
+                  101,
+                  115,
+                  116,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "credential"
+        },
+        {
+          "name": "schema"
+        },
+        {
+          "name": "attestation",
+          "writable": true
+        },
+        {
+          "name": "sas_program",
+          "address": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -1333,6 +1546,19 @@
         81,
         83,
         23
+      ]
+    },
+    {
+      "name": "SeatSealed",
+      "discriminator": [
+        222,
+        84,
+        55,
+        214,
+        92,
+        8,
+        38,
+        76
       ]
     },
     {
@@ -1525,6 +1751,11 @@
       "code": 6029,
       "name": "BadInbox",
       "msg": "Not the seat's inbox"
+    },
+    {
+      "code": 6030,
+      "name": "PeriodTooLong",
+      "msg": "Round period is longer than 30 days"
     }
   ],
   "types": [
@@ -2143,10 +2374,6 @@
             "type": "bool"
           },
           {
-            "name": "refund",
-            "type": "u64"
-          },
-          {
             "name": "credit_line",
             "type": "u64"
           }
@@ -2379,6 +2606,30 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeatSealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund",
+            "type": "u64"
+          },
+          {
+            "name": "credit_line",
+            "type": "u64"
           }
         ]
       }

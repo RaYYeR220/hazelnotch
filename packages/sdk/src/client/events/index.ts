@@ -15,6 +15,7 @@ export * from './notchCut';
 export * from './paidFromInbox';
 export * from './potPaid';
 export * from './potWithheld';
+export * from './seatSealed';
 export * from './turnCovered';
 export * from './vouched';
 export * from './vouchReleased';

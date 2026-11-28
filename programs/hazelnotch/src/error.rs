@@ -62,4 +62,6 @@ pub enum HazelError {
     InboxShort,
     #[msg("Not the seat's inbox")]
     BadInbox,
+    #[msg("Round period is longer than 30 days")]
+    PeriodTooLong,
 }

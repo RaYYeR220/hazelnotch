@@ -10,6 +10,7 @@ import {
   getJoinCircleInstruction,
   getReleaseVouchInstruction,
   getSealSeatInstruction,
+  getWriteNotchInstruction,
   getStartCircleInstruction,
   getVouchForInstruction,
   getPayFromInboxInstruction,
@@ -165,26 +166,36 @@ export async function closeRoundIx(args: { cranker: TransactionSigner; circle: A
   return withRemaining(ix, extra);
 }
 
-/** Permissionless: settles one seat and writes its notch through SAS. */
+/** Permissionless: settles one seat (refunds, record). Money never waits on SAS. */
 export async function sealSeatIx(args: {
   payer: TransactionSigner;
   circle: Address;
   circleData: Circle;
   member: Address;
-  config: Config;
 }): Promise<Instruction> {
   const c = args.circleData;
-  const seat = await seatPda(args.circle, args.member);
   return getSealSeatInstruction({
     payer: args.payer,
     config: await configPda(),
     circle: args.circle,
-    seat,
+    seat: await seatPda(args.circle, args.member),
     memberRecord: await memberPda(args.member),
     memberToken: await tokenAccount(args.member, c.mint, c.tokenProgram),
     vault: c.vault,
     mint: c.mint,
     tokenProgram: c.tokenProgram,
+  });
+}
+
+/** Permissionless: writes a sealed seat's notch through the Solana Attestation Service. */
+export async function writeNotchIx(args: { payer: TransactionSigner; circle: Address; member: Address; config: Config }): Promise<Instruction> {
+  const seat = await seatPda(args.circle, args.member);
+  return getWriteNotchInstruction({
+    payer: args.payer,
+    config: await configPda(),
+    circle: args.circle,
+    seat,
+    memberRecord: await memberPda(args.member),
     attester: await attesterPda(),
     credential: args.config.sasCredential,
     schema: args.config.sasSchema,

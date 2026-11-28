@@ -12,18 +12,18 @@ export const NOTCH_CUT_EVENT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array(
 
 export function getNotchCutEventDiscriminatorBytes(): ReadonlyUint8Array { return fixEncoderSize(getBytesEncoder(), 8).encode(NOTCH_CUT_EVENT_DISCRIMINATOR); }
 
-export type NotchCutEvent = { circle: Address; member: Address; notch: Address; turnsKept: number; turnsDue: number; defaulted: boolean; refund: bigint; creditLine: bigint;  };
+export type NotchCutEvent = { circle: Address; member: Address; notch: Address; turnsKept: number; turnsDue: number; defaulted: boolean; creditLine: bigint;  };
 
-export type NotchCutEventArgs = { circle: Address | HasAddress; member: Address | HasAddress; notch: Address | HasAddress; turnsKept: number; turnsDue: number; defaulted: boolean; refund: number | bigint; creditLine: number | bigint;  };
+export type NotchCutEventArgs = { circle: Address | HasAddress; member: Address | HasAddress; notch: Address | HasAddress; turnsKept: number; turnsDue: number; defaulted: boolean; creditLine: number | bigint;  };
 
 /** Gets the encoder for {@link NotchCutEventArgs} event data. */
 export function getNotchCutEventEncoder(): FixedSizeEncoder<NotchCutEventArgs> {
-    return getHiddenPrefixEncoder(getStructEncoder([['circle', getAddressEncoder()], ['member', getAddressEncoder()], ['notch', getAddressEncoder()], ['turnsKept', getU16Encoder()], ['turnsDue', getU16Encoder()], ['defaulted', getBooleanEncoder()], ['refund', getU64Encoder()], ['creditLine', getU64Encoder()]]), [getConstantEncoder(NOTCH_CUT_EVENT_DISCRIMINATOR)]);
+    return getHiddenPrefixEncoder(getStructEncoder([['circle', getAddressEncoder()], ['member', getAddressEncoder()], ['notch', getAddressEncoder()], ['turnsKept', getU16Encoder()], ['turnsDue', getU16Encoder()], ['defaulted', getBooleanEncoder()], ['creditLine', getU64Encoder()]]), [getConstantEncoder(NOTCH_CUT_EVENT_DISCRIMINATOR)]);
 }
 
 /** Gets the decoder for {@link NotchCutEvent} event data. */
 export function getNotchCutEventDecoder(): FixedSizeDecoder<NotchCutEvent> {
-    return getHiddenPrefixDecoder(getStructDecoder([['circle', getAddressDecoder()], ['member', getAddressDecoder()], ['notch', getAddressDecoder()], ['turnsKept', getU16Decoder()], ['turnsDue', getU16Decoder()], ['defaulted', getBooleanDecoder()], ['refund', getU64Decoder()], ['creditLine', getU64Decoder()]]), [getConstantDecoder(NOTCH_CUT_EVENT_DISCRIMINATOR)]);
+    return getHiddenPrefixDecoder(getStructDecoder([['circle', getAddressDecoder()], ['member', getAddressDecoder()], ['notch', getAddressDecoder()], ['turnsKept', getU16Decoder()], ['turnsDue', getU16Decoder()], ['defaulted', getBooleanDecoder()], ['creditLine', getU64Decoder()]]), [getConstantDecoder(NOTCH_CUT_EVENT_DISCRIMINATOR)]);
 }
 
 /** Gets the codec for {@link NotchCutEvent} event data. */
