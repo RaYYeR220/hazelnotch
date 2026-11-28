@@ -17,7 +17,7 @@
 5. **Tests.**
    ```bash
    cargo test -p hazelnotch --lib                               # 12 unit tests
-   cargo +1.97.1 test -p hazelnotch-tests -- --test-threads 1   # 6 full-circle tests in LiteSVM, real SAS binary
+   cargo +1.97.1 test -p hazelnotch-tests -- --test-threads 1   # 7 full-circle tests in LiteSVM, real SAS binary
    npm run test -w @hazelnotch/sdk                               # 6 tests: TypeScript math matches the program
    ```
 
