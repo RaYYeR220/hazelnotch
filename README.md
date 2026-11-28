@@ -4,6 +4,8 @@
 
 **Try it:** [hazelnotch.vercel.app/demo](https://hazelnotch.vercel.app/demo) — take a seat in a live five-person circle on Solana devnet. No wallet, no install, no funds of your own: the page gives you a devnet wallet and test dollars, and every button is a real transaction.
 
+Reviewing? [JUDGES.md](JUDGES.md) is a five-minute path; [PROOF.md](PROOF.md) has every transaction of a full circle; [CLAIMS.md](CLAIMS.md) says what is live, reproducible or modeled; [MOCKS.md](MOCKS.md) draws the line between real and simulated.
+
 ---
 
 Every country with a build station at this hackathon has a word for the same thing: *tanda* and *junta* in Latin America, *consórcio* in Brazil, *ajo* and *esusu* in Nigeria, *tontine* in Togo, *chama* in Kenya, *ekub* in Ethiopia, *chilimba* in Zambia, *gameya* in Egypt, *stokvel* in South Africa, *hui* in China and Taiwan, *chit fund* and *committee* in India and Pakistan, *arisan* in Indonesia, *pia huay* in Thailand, *tanomoshi* in Japan, *kasa vzayemodopomohy* in Ukraine. Five to twelve people each put in the same amount every week, and each week one of them takes the whole pot.
