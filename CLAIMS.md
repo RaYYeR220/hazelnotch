@@ -16,6 +16,7 @@ Every public statement about Hazelnotch, with how you can check it.
 | A first-time member who takes the pot early gets only what they will not owe back; members with credit get more up front. | REPRODUCIBLE + VERIFIED-LIVE | `math.rs` tests, `notches_move_the_pot_up_front` test, the demo's round splits |
 | A walk is covered by the walker's holdback, then vouched cash, then the reserve, and written into their notch. | REPRODUCIBLE + VERIFIED-LIVE | `a_walk_is_covered_and_recorded` test; circle `3AqwQxnf…` in [PROOF.md](PROOF.md): covered $400, shortfall $0 |
 | Walking costs twice what you took from your credit line. | REPRODUCIBLE | `defaults_cost_twice_what_they_took` (Rust) and the same case in `math.test.ts` |
+| Anyone can pay a member's turn with a plain token transfer into the seat's inbox; the member signs nothing. | REPRODUCIBLE + VERIFIED-LIVE | `turns_paid_from_the_seat_inbox` test; [PROOF.md](PROOF.md) (rounds paid by a relative's transfer) |
 | One Seeker Genesis Token can hold only one seat in a Seeker-gated circle. | REPRODUCIBLE | `seeker_gate` test (Token-2022 group-member extension parsed on-chain). Not live on devnet: the SGT exists only on mainnet |
 | Honest members lose $1.68 per $100 vs $3.76 in a plain circle (−55.4%). | MODELED | [`results/sim-summary.md`](results/sim-summary.md), `npx tsx sim/run.ts`, 20,000 circles per cell, seeded |
 | The first-turn taker gets 97.9% of the pot up front vs 10.9% under full collateral. | MODELED | same |

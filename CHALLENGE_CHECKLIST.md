@@ -27,4 +27,5 @@
 | Track | What we use |
 |---|---|
 | Best DeFi App | Savings product + a credit model: unsecured payouts priced from on-chain repayment history, cash vouches, a reserve, a portable record lenders can read. |
+| Best Solana app powered by Pollar | Every seat has an inbox (a token account owned by the seat PDA). On [/demo](https://hazelnotch.vercel.app/demo), **Pay by email (Pollar)** signs in with an email code and Pollar's `sendPayment` sends the turn into the inbox; `pay_from_inbox` credits it. The member — a student, say — never signs; a parent with only an email pays their turn. |
 | Best Seeker Mobile App | Native Android app (Expo, not a wrapped web app), connect and sign through Seeker Connect / MWA, QR join and vouch with the camera, due-turn reminders, Seeker Genesis Token status, one-SGT-one-seat circles in the program. |

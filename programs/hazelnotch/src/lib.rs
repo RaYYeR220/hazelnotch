@@ -599,6 +599,87 @@ pub mod hazelnotch {
         Ok(())
     }
 
+    /// Pay this round's turn from the seat's inbox: a token account owned by
+    /// the seat PDA that anyone can send to from any wallet, exchange or
+    /// payment app — a parent paying a student's turn by email, for example.
+    /// Permissionless: whoever cranks it only moves exactly one turn from the
+    /// inbox into the vault. Anything above one turn stays as prepaid turns.
+    pub fn pay_from_inbox(ctx: Context<PayFromInbox>) -> Result<()> {
+        let c = &mut ctx.accounts.circle;
+        require!(c.status == CircleStatus::Active, HazelError::NotActive);
+        let s = &mut ctx.accounts.seat;
+        require!(s.status != SeatStatus::Defaulted, HazelError::SeatDefaulted);
+        let bit = 1u16 << c.round;
+        require!(s.paid_mask & bit == 0, HazelError::AlreadyPaid);
+        require!(s.holdback < c.contribution, HazelError::HoldbackCovers);
+        let seat_key = s.key();
+        check_inbox(&ctx.accounts.inbox, &c.mint, &seat_key, &c.token_program)?;
+        let balance = {
+            let d = ctx.accounts.inbox.try_borrow_data()?;
+            u64::from_le_bytes(d[64..72].try_into().unwrap())
+        };
+        require!(balance >= c.contribution, HazelError::InboxShort);
+
+        let circle_key = c.key();
+        let member = s.member;
+        let bump = [s.bump];
+        let seeds: &[&[u8]] = &[SEED_SEAT, circle_key.as_ref(), member.as_ref(), &bump];
+        token_interface::transfer_checked(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.key(),
+                TransferChecked {
+                    from: ctx.accounts.inbox.to_account_info(),
+                    mint: ctx.accounts.mint.to_account_info(),
+                    to: ctx.accounts.vault.to_account_info(),
+                    authority: s.to_account_info(),
+                },
+                &[seeds],
+            ),
+            c.contribution,
+            STABLE_DECIMALS,
+        )?;
+
+        let now = Clock::get()?.unix_timestamp;
+        let on_time = now <= c.round_deadline;
+        s.paid_mask |= bit;
+        s.paid_total = s.paid_total.checked_add(c.contribution).ok_or(HazelError::Overflow)?;
+        if on_time {
+            s.paid_on_time = s.paid_on_time.checked_add(c.contribution).ok_or(HazelError::Overflow)?;
+        } else {
+            s.late_mask |= bit;
+        }
+        c.round_collected = c.round_collected.checked_add(c.contribution).ok_or(HazelError::Overflow)?;
+
+        emit!(PaidFromInbox { circle: circle_key, member, round: c.round, amount: c.contribution, on_time, left: balance - c.contribution });
+        Ok(())
+    }
+
+    /// The seat holder takes back whatever is sitting in their inbox.
+    pub fn withdraw_inbox(ctx: Context<WithdrawInbox>, amount: u64) -> Result<()> {
+        let c = &ctx.accounts.circle;
+        let s = &ctx.accounts.seat;
+        check_inbox(&ctx.accounts.inbox, &c.mint, &s.key(), &c.token_program)?;
+        let circle_key = c.key();
+        let member = s.member;
+        let bump = [s.bump];
+        let seeds: &[&[u8]] = &[SEED_SEAT, circle_key.as_ref(), member.as_ref(), &bump];
+        token_interface::transfer_checked(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.key(),
+                TransferChecked {
+                    from: ctx.accounts.inbox.to_account_info(),
+                    mint: ctx.accounts.mint.to_account_info(),
+                    to: ctx.accounts.member_token.to_account_info(),
+                    authority: s.to_account_info(),
+                },
+                &[seeds],
+            ),
+            amount,
+            STABLE_DECIMALS,
+        )?;
+        Ok(())
+    }
+
     /// Return a voucher's cash once the seat they backed is sealed, minus
     /// whatever it had to cover.
     pub fn release_vouch(ctx: Context<ReleaseVouch>) -> Result<()> {
@@ -651,6 +732,17 @@ pub mod hazelnotch {
         emit!(VouchReleased { circle: c.key(), voucher: v.voucher, vouchee: v.vouchee, amount: v.amount, returned });
         Ok(())
     }
+}
+
+/// The seat's inbox: a token account for the circle mint whose owner is the
+/// seat PDA itself.
+fn check_inbox(ai: &AccountInfo, mint: &Pubkey, seat: &Pubkey, token_program: &Pubkey) -> Result<()> {
+    require_keys_eq!(*ai.owner, *token_program, HazelError::BadInbox);
+    let data = ai.try_borrow_data()?;
+    require!(data.len() >= 165, HazelError::BadInbox);
+    require_keys_eq!(Pubkey::new_from_array(data[0..32].try_into().unwrap()), *mint, HazelError::BadInbox);
+    require_keys_eq!(Pubkey::new_from_array(data[32..64].try_into().unwrap()), *seat, HazelError::BadInbox);
+    Ok(())
 }
 
 /// Checks a raw SPL / Token-2022 account: owned by `token_program`, holding
@@ -905,6 +997,53 @@ pub struct SealSeat<'info> {
 }
 
 #[derive(Accounts)]
+pub struct PayFromInbox<'info> {
+    pub cranker: Signer<'info>,
+    #[account(mut)]
+    pub circle: Box<Account<'info, Circle>>,
+    #[account(
+        mut,
+        seeds = [SEED_SEAT, circle.key().as_ref(), seat.member.as_ref()],
+        bump = seat.bump,
+        has_one = circle
+    )]
+    pub seat: Box<Account<'info, Seat>>,
+    /// CHECK: token account owned by the seat PDA, checked in the handler.
+    #[account(mut)]
+    pub inbox: UncheckedAccount<'info>,
+    /// CHECK: the circle vault (address pinned).
+    #[account(mut, address = circle.vault)]
+    pub vault: UncheckedAccount<'info>,
+    /// CHECK: the circle mint (address pinned).
+    #[account(address = circle.mint)]
+    pub mint: UncheckedAccount<'info>,
+    /// CHECK: the circle's token program (address pinned).
+    #[account(address = circle.token_program)]
+    pub token_program: UncheckedAccount<'info>,
+}
+
+#[derive(Accounts)]
+pub struct WithdrawInbox<'info> {
+    pub member: Signer<'info>,
+    pub circle: Box<Account<'info, Circle>>,
+    #[account(
+        seeds = [SEED_SEAT, circle.key().as_ref(), member.key().as_ref()],
+        bump = seat.bump,
+        has_one = circle
+    )]
+    pub seat: Box<Account<'info, Seat>>,
+    /// CHECK: token account owned by the seat PDA, checked in the handler.
+    #[account(mut)]
+    pub inbox: UncheckedAccount<'info>,
+    #[account(mut, token::mint = mint, token::authority = member, token::token_program = token_program)]
+    pub member_token: Box<InterfaceAccount<'info, TokenAccount>>,
+    #[account(address = circle.mint)]
+    pub mint: Box<InterfaceAccount<'info, Mint>>,
+    #[account(address = circle.token_program)]
+    pub token_program: Interface<'info, TokenInterface>,
+}
+
+#[derive(Accounts)]
 pub struct ReleaseVouch<'info> {
     pub cranker: Signer<'info>,
     #[account(mut)]
@@ -1039,6 +1178,16 @@ pub struct NotchCut {
     pub defaulted: bool,
     pub refund: u64,
     pub credit_line: u64,
+}
+
+#[event]
+pub struct PaidFromInbox {
+    pub circle: Pubkey,
+    pub member: Pubkey,
+    pub round: u8,
+    pub amount: u64,
+    pub on_time: bool,
+    pub left: u64,
 }
 
 #[event]

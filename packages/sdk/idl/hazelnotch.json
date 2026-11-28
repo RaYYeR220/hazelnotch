@@ -484,6 +484,80 @@
       "args": []
     },
     {
+      "name": "pay_from_inbox",
+      "docs": [
+        "Pay this round's turn from the seat's inbox: a token account owned by",
+        "the seat PDA that anyone can send to from any wallet, exchange or",
+        "payment app — a parent paying a student's turn by email, for example.",
+        "Permissionless: whoever cranks it only moves exactly one turn from the",
+        "inbox into the vault. Anything above one turn stays as prepaid turns."
+      ],
+      "discriminator": [
+        54,
+        30,
+        82,
+        57,
+        147,
+        74,
+        249,
+        176
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "writable": true,
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "seat.member",
+                "account": "Seat"
+              }
+            ]
+          }
+        },
+        {
+          "name": "inbox",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "release_vouch",
       "docs": [
         "Return a voucher's cash once the seat they backed is sealed, minus",
@@ -1002,6 +1076,78 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "withdraw_inbox",
+      "docs": [
+        "The seat holder takes back whatever is sitting in their inbox."
+      ],
+      "discriminator": [
+        166,
+        120,
+        176,
+        95,
+        171,
+        173,
+        5,
+        7
+      ],
+      "accounts": [
+        {
+          "name": "member",
+          "signer": true
+        },
+        {
+          "name": "circle",
+          "relations": [
+            "seat"
+          ]
+        },
+        {
+          "name": "seat",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "circle"
+              },
+              {
+                "kind": "account",
+                "path": "member"
+              }
+            ]
+          }
+        },
+        {
+          "name": "inbox",
+          "writable": true
+        },
+        {
+          "name": "member_token",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -1148,6 +1294,19 @@
         59,
         108,
         162
+      ]
+    },
+    {
+      "name": "PaidFromInbox",
+      "discriminator": [
+        143,
+        249,
+        16,
+        131,
+        192,
+        191,
+        224,
+        229
       ]
     },
     {
@@ -1356,6 +1515,16 @@
       "code": 6027,
       "name": "Overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6028,
+      "name": "InboxShort",
+      "msg": "The seat's inbox holds less than one turn"
+    },
+    {
+      "code": 6029,
+      "name": "BadInbox",
+      "msg": "Not the seat's inbox"
     }
   ],
   "types": [
@@ -1979,6 +2148,38 @@
           },
           {
             "name": "credit_line",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PaidFromInbox",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circle",
+            "type": "pubkey"
+          },
+          {
+            "name": "member",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "on_time",
+            "type": "bool"
+          },
+          {
+            "name": "left",
             "type": "u64"
           }
         ]

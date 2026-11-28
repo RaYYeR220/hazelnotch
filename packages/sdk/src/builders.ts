@@ -2,7 +2,7 @@
 // the program expects, so callers only name people and circles.
 
 import { AccountRole, type Address, type Instruction, type ReadonlyUint8Array, type TransactionSigner } from '@solana/kit';
-import { ASSOCIATED_TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
+import { ASSOCIATED_TOKEN_PROGRAM_ADDRESS, getCreateAssociatedTokenIdempotentInstruction } from '@solana-program/token';
 import {
   getCloseRoundInstruction,
   getContributeInstruction,
@@ -12,6 +12,8 @@ import {
   getSealSeatInstruction,
   getStartCircleInstruction,
   getVouchForInstruction,
+  getPayFromInboxInstruction,
+  getWithdrawInboxInstruction,
   type Circle,
   type Config,
 } from './client/index.ts';
@@ -215,3 +217,54 @@ export async function releaseVouchIx(args: {
 
 export const members = (c: Circle) => c.members.slice(0, c.joined) as Address[];
 export const payoutOrder = (c: Circle) => c.order.slice(0, c.size).filter(isSet) as Address[];
+
+// ── seat inboxes ──
+
+/**
+ * A seat's inbox: the token account (for the circle mint) owned by the seat
+ * PDA. Anyone can send dollars here from any wallet or payment app; the
+ * permissionless `pay_from_inbox` crank turns them into this seat's turns.
+ */
+export async function inboxAddress(circle: Address, member: Address, mint: Address, tokenProgram: Address): Promise<Address> {
+  return tokenAccount(await seatPda(circle, member), mint, tokenProgram);
+}
+
+/** Creates the inbox token account if it does not exist yet (idempotent). */
+export async function createInboxIx(args: { payer: TransactionSigner; circle: Address; member: Address; circleData: Circle }): Promise<Instruction> {
+  const c = args.circleData;
+  const seat = await seatPda(args.circle, args.member);
+  return getCreateAssociatedTokenIdempotentInstruction({
+    payer: args.payer,
+    ata: await tokenAccount(seat, c.mint, c.tokenProgram),
+    owner: seat,
+    mint: c.mint,
+    tokenProgram: c.tokenProgram,
+  });
+}
+
+export async function payFromInboxIx(args: { cranker: TransactionSigner; circle: Address; member: Address; circleData: Circle }): Promise<Instruction> {
+  const c = args.circleData;
+  return getPayFromInboxInstruction({
+    cranker: args.cranker,
+    circle: args.circle,
+    seat: await seatPda(args.circle, args.member),
+    inbox: await inboxAddress(args.circle, args.member, c.mint, c.tokenProgram),
+    vault: c.vault,
+    mint: c.mint,
+    tokenProgram: c.tokenProgram,
+  });
+}
+
+export async function withdrawInboxIx(args: { member: TransactionSigner; circle: Address; circleData: Circle; amount: bigint }): Promise<Instruction> {
+  const c = args.circleData;
+  return getWithdrawInboxInstruction({
+    member: args.member,
+    circle: args.circle,
+    seat: await seatPda(args.circle, args.member.address),
+    inbox: await inboxAddress(args.circle, args.member.address, c.mint, c.tokenProgram),
+    memberToken: await tokenAccount(args.member.address, c.mint, c.tokenProgram),
+    mint: c.mint,
+    tokenProgram: c.tokenProgram,
+    amount: args.amount,
+  });
+}

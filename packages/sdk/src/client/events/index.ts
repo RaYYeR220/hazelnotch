@@ -12,6 +12,7 @@ export * from './circleStarted';
 export * from './contributed';
 export * from './memberJoined';
 export * from './notchCut';
+export * from './paidFromInbox';
 export * from './potPaid';
 export * from './potWithheld';
 export * from './turnCovered';

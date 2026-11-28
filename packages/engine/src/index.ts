@@ -15,11 +15,15 @@ import { getTransferSolInstruction } from '@solana-program/system';
 import {
   getCreateAssociatedTokenIdempotentInstruction,
   getMintToCheckedInstruction,
+  getTransferCheckedInstruction,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
 import {
   closeRoundIx,
   configPda,
+  createInboxIx,
+  inboxAddress,
+  payFromInboxIx,
   contributeIx,
   createCircleIx,
   fetchAllMaybeMember,
@@ -55,7 +59,7 @@ export type EngineEnv = {
   mint: Address;
 };
 
-export const BOT_NAMES = ['ada', 'kofi', 'chidi', 'lucia', 'bo'] as const;
+export const BOT_NAMES = ['ada', 'kofi', 'chidi', 'lucia', 'bo', 'kin'] as const;
 export type BotName = (typeof BOT_NAMES)[number];
 
 export async function bot(env: EngineEnv, name: BotName): Promise<KeyPairSigner> {
@@ -217,8 +221,28 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
     const members = c.members.slice(0, c.size) as Address[];
     const seats = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
     const bit = 1 << c.round;
+    // Turns waiting in a seat's inbox are credited first: anyone may crank this.
     for (let i = 0; i < members.length; i++) {
       const s = seats[i];
+      if (!s.exists) continue;
+      const seat = s.data;
+      if (seat.paidMask & bit || seat.holdback >= c.contribution || seat.status === SeatStatus.Defaulted) continue;
+      const inbox = await inboxAddress(circle, members[i], c.mint, c.tokenProgram);
+      let held = 0n;
+      try {
+        const { value } = await env.conn.rpc.getTokenAccountBalance(inbox).send();
+        held = BigInt(value.amount);
+      } catch {
+        continue;
+      }
+      if (held < c.contribution) continue;
+      await attempt(`inbox:${members[i].slice(0, 4)}`, async () =>
+        send(env.conn, env.admin, [await payFromInboxIx({ cranker: env.admin, circle, member: members[i], circleData: c })]),
+      );
+    }
+    const afterInbox = await fetchAllMaybeSeat(env.conn.rpc, await Promise.all(members.map((m) => seatPda(circle, m))));
+    for (let i = 0; i < members.length; i++) {
+      const s = afterInbox[i];
       const k = byAddr.get(members[i]);
       if (!k || !s.exists) continue;
       const seat = s.data;
@@ -272,6 +296,39 @@ export async function tick(env: EngineEnv, circle: Address, opts: { walker?: Add
   });
 
   return { actions, status: CircleStatus[c.status], round: c.round };
+}
+
+/**
+ * Someone outside the circle (a relative, a friend, a payment app) pays a
+ * member's turn with a plain token transfer into the seat's inbox — no
+ * program instruction, no signature from the member.
+ */
+export async function payIntoInbox(env: EngineEnv, circle: Address, member: Address): Promise<string> {
+  const b = await ensureBots(env);
+  const c = await fetchMaybeCircle(env.conn.rpc, circle);
+  if (!c.exists) throw new Error('no such circle');
+  const inbox = await inboxAddress(circle, member, c.data.mint, c.data.tokenProgram);
+  return send(env.conn, b.kin, [
+    await createInboxIx({ payer: b.kin, circle, member, circleData: c.data }),
+    getTransferCheckedInstruction({
+      source: await tokenAccount(b.kin.address, c.data.mint, c.data.tokenProgram),
+      mint: c.data.mint,
+      destination: inbox,
+      authority: b.kin,
+      amount: c.data.contribution,
+      decimals: 6,
+    }),
+  ]);
+}
+
+/** Make sure a seat's inbox exists so a payment app can send to it. */
+export async function ensureInbox(env: EngineEnv, circle: Address, member: Address): Promise<Address> {
+  const c = await fetchMaybeCircle(env.conn.rpc, circle);
+  if (!c.exists) throw new Error('no such circle');
+  const inbox = await inboxAddress(circle, member, c.data.mint, c.data.tokenProgram);
+  const { value } = await env.conn.rpc.getAccountInfo(inbox, { encoding: 'base64' }).send();
+  if (!value) await send(env.conn, env.admin, [await createInboxIx({ payer: env.admin, circle, member, circleData: c.data })]);
+  return inbox;
 }
 
 /** Credit-relevant view of several members at once. */

@@ -6,7 +6,7 @@
    - Bo taking the pot and walking: his next turn is paid from his own holdback, the rest from Chidi's vouch, and *Short in a pot so far* stays **$0**;
    - the feed: every line links to the transaction on Solana Explorer.
 
-   Let a timer run out instead of paying to see your own turn covered — and the default written into your notch.
+   Let a timer run out instead of paying to see your own turn covered — and the default written into your notch. Or press **A relative pays** (a plain token transfer from someone outside the circle into your seat's inbox) or **Pay by email (Pollar)**: the circle credits the turn and you sign nothing.
 
 2. **Open a notch passport.** [Ada's passport](https://hazelnotch.vercel.app/notch/G87zqReBxAaeGh2g9DAGpbbWsifHFTu7EQhCWbr39U1Z) (or your own, linked at the end of the demo): credit line, what her next first-turn pot would pay, and every notch with a link to the attestation in the Solana Attestation Service.
 

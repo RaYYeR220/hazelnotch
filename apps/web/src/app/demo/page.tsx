@@ -5,6 +5,8 @@ import Link from 'next/link';
 import type { Address, KeyPairSigner } from '@solana/kit';
 import { CircleRing } from '@/components/CircleRing';
 import { Nav } from '@/components/Nav';
+import { PollarPay, POLLAR_KEY } from '@/components/PollarPay';
+import { seatPda } from '@hazelnotch/sdk';
 import { api, browserWallet, dollars, joinCircle, payTurn, type Resident, type Snapshot } from '@/lib/client';
 import { explorer } from '@/lib/deployment';
 import styles from './demo.module.css';
@@ -34,6 +36,7 @@ export default function DemoPage() {
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   const [residents, setResidents] = useState<Resident[] | null>(null);
+  const [inbox, setInbox] = useState<{ inbox: Address; seat: Address } | null>(null);
   const seen = useRef(new Set<string>());
   const ticking = useRef(false);
 
@@ -83,6 +86,7 @@ export default function DemoPage() {
           text: `Round ${r + 1} closed. ${who} took ${taker?.seat ? dollars(taker.seat.received) : '?'} up front; ${dollars(held > 0n ? held : 0n)} held back to pay their remaining turns.`,
         };
       }
+      if (kind === 'inbox') return { id: sig, sig, tone: 'good', text: `${nameOf(parts[1], s)}'s turn was paid from their seat's inbox.` };
       if (kind === 'seal') return { id: sig, sig, text: `Notch written for ${nameOf(parts[1], s)} through the Solana Attestation Service.` };
       if (kind === 'release-vouch') return { id: sig, sig, text: `Chidi's vouch for ${nameOf(parts[1], s)} settled: whatever covered the walk is gone, the rest went back.` };
       return null;
@@ -124,6 +128,41 @@ export default function DemoPage() {
       stop = true;
     };
   }, [plan, describe, push, wallet]);
+
+  useEffect(() => {
+    if (!plan || !wallet || inbox) return;
+    (async () => {
+      try {
+        const r = await fetch('/api/demo/inbox', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ circle: plan.circle, member: wallet.address }),
+        }).then((x) => x.json());
+        if (r.inbox) setInbox({ inbox: r.inbox, seat: await seatPda(plan.circle, wallet.address) });
+      } catch {
+        /* retry on next render */
+      }
+    })();
+  }, [plan, wallet, inbox]);
+
+  const relativePays = async () => {
+    if (!plan || !wallet) return;
+    setBusy('A relative is sending $200 into your seat’s inbox…');
+    try {
+      const r = await fetch('/api/demo/relative-pays', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ circle: plan.circle, member: wallet.address }),
+      }).then((x) => x.json());
+      if (r.error) throw new Error(r.error);
+      push({ id: r.signature, sig: r.signature, tone: 'good', text: 'A relative sent your turn into your seat’s inbox with a plain transfer. The crank credits it on the next tick.' });
+    } catch (e) {
+      setError(friendly(e));
+      setTimeout(() => setError(null), 7000);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const start = async () => {
     if (!wallet) return;
@@ -263,6 +302,37 @@ export default function DemoPage() {
                     {busy ?? (paidThisRound ? 'Paid' : `Pay my ${dollars(snap.contribution)} turn`)}
                   </button>
                   <p className={styles.hint}>Or let the timer run out and watch the circle cover your turn — and remember it.</p>
+                  {inbox && !paidThisRound && !coveredByHoldback && !me.seat?.defaulted && (
+                    <div className={styles.inbox}>
+                      <p className={styles.inboxHead}>Someone else can pay it</p>
+                      <p className={styles.hint}>
+                        Your seat has an inbox. Any wallet, exchange or payment app can send dollars to it; the circle credits them as your turn —
+                        you don&apos;t sign anything.
+                      </p>
+                      <a className={styles.inboxAddr} href={explorer.account(inbox.inbox)} target="_blank" rel="noreferrer">
+                        {inbox.inbox}
+                      </a>
+                      <div className={styles.row}>
+                        <button className={styles.secondary} onClick={relativePays} disabled={!!busy}>
+                          A relative pays
+                        </button>
+                        {POLLAR_KEY && snap && (
+                          <PollarPay
+                            seat={inbox.seat}
+                            inbox={inbox.inbox}
+                            contribution={snap.contribution}
+                            onSent={(sig) =>
+                              push({ id: sig, sig, tone: 'good', text: 'Paid by email through Pollar into your seat’s inbox. The crank credits it on the next tick.' })
+                            }
+                            onError={(m) => {
+                              setError(friendly(m));
+                              setTimeout(() => setError(null), 9000);
+                            }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
               {me.seat && BigInt(me.seat.received) > 0n && (

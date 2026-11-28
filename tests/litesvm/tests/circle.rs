@@ -345,3 +345,55 @@ fn seeker_gate() {
         .unwrap();
     Env::expect_err(env.join_with(&circle, &ms[2], Some((real.0, moved))), "SeekerTokenUsed");
 }
+
+/// Anyone can pay a member's turn by sending to the seat's inbox — a token
+/// account owned by the seat PDA. The crank moves exactly one turn per round.
+#[test]
+fn turns_paid_from_the_seat_inbox() {
+    let mut env = Env::new();
+    let ms = members(&mut env, 3, 1_000 * USD);
+    let circle = env.create_circle(&ms[0], C, 3, 60, false).unwrap();
+    for m in &ms {
+        env.join(&circle, m).unwrap();
+    }
+    env.start(&circle, &ms[0]).unwrap();
+
+    // A relative sends 2.5 turns to ms[2]'s seat inbox from somewhere else.
+    let seat = env.seat_key(&circle, &ms[2].pubkey());
+    let inbox = env.fund_owner(&seat, 2 * C + C / 2);
+    assert_eq!(inbox, env.inbox(&circle, &ms[2].pubkey()));
+
+    // A token account owned by someone else is not this seat's inbox.
+    let stranger = env.fund(&ms[1].pubkey(), 1_000 * USD);
+    Env::expect_err(env.pay_from_inbox(&circle, &ms[2].pubkey(), stranger, &ms[0]), "BadInbox");
+
+    for m in &ms[..2] {
+        env.contribute(&circle, m).unwrap();
+    }
+    env.pay_from_inbox(&circle, &ms[2].pubkey(), inbox, &ms[0]).unwrap();
+    Env::expect_err(env.pay_from_inbox(&circle, &ms[2].pubkey(), inbox, &ms[0]), "AlreadyPaid");
+    assert_eq!(env.balance(&inbox), C + C / 2);
+    let s = env.seat(&circle, &ms[2].pubkey());
+    assert_eq!(s.paid_on_time, C);
+    env.close_round(&circle, &ms[0]).unwrap();
+
+    // Round 2: prepaid from the same inbox.
+    for m in &ms[..2] {
+        let s = env.seat(&circle, &m.pubkey());
+        if s.holdback < C {
+            env.contribute(&circle, m).unwrap();
+        }
+    }
+    env.pay_from_inbox(&circle, &ms[2].pubkey(), inbox, &ms[1]).unwrap();
+    env.close_round(&circle, &ms[0]).unwrap();
+
+    // Round 3: only half a turn left in the inbox.
+    Env::expect_err(env.pay_from_inbox(&circle, &ms[2].pubkey(), inbox, &ms[0]), "InboxShort");
+
+    // The seat holder can take the remainder back; nobody else can.
+    Env::expect_err(env.withdraw_inbox(&circle, &ms[1], C / 2), "");
+    let before = env.balance(&env.ata(&ms[2].pubkey()));
+    env.withdraw_inbox(&circle, &ms[2], C / 2).unwrap();
+    assert_eq!(env.balance(&env.ata(&ms[2].pubkey())) - before, C / 2);
+    assert_eq!(env.balance(&inbox), 0);
+}

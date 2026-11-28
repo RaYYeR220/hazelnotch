@@ -58,4 +58,8 @@ pub enum HazelError {
     BadAttestation,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("The seat's inbox holds less than one turn")]
+    InboxShort,
+    #[msg("Not the seat's inbox")]
+    BadInbox,
 }

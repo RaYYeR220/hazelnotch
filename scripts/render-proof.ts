@@ -28,6 +28,8 @@ const rows = (e2e.transactions as string[]).map((t) => {
   else if (kind === 'start') what = 'Circle starts; payout order fixed by trust';
   else if (kind === 'pay') what = `${names[parts[1]] ?? parts[1]} pays a turn`;
   else if (kind === 'visitor-pay') what = `Visitor pays round ${Number(parts[1]) + 1}`;
+  else if (kind === 'relative-to-inbox') what = `A relative sends the visitor's round ${Number(parts[1]) + 1} turn into the seat inbox (plain transfer)`;
+  else if (kind === 'inbox') what = `Crank credits ${names[parts[1]] ?? parts[1]}'s turn from the seat inbox (pay_from_inbox)`;
   else if (kind === 'close') what = `Round ${Number(parts[1]) + 1} closes; pot split and paid`;
   else if (kind === 'seal') what = `Notch written for ${names[parts[1]] ?? parts[1]} (CPI into SAS)`;
   else if (kind === 'release-vouch') what = `Chidi's vouch for Bo settled`;

@@ -152,6 +152,51 @@ impl Env {
         ata
     }
 
+    /// Token account for the circle mint owned by `owner` (an ATA, works for PDAs too).
+    pub fn fund_owner(&mut self, owner: &Address, amount: u64) -> Address {
+        self.fund(owner, amount)
+    }
+
+    pub fn inbox(&self, circle: &Address, member: &Address) -> Address {
+        self.ata(&self.seat_key(circle, member))
+    }
+
+    pub fn pay_from_inbox(&mut self, circle: &Address, member: &Address, inbox: Address, cranker: &Keypair) -> Result<u64, String> {
+        let c = self.circle(circle);
+        let i = ix(
+            hazelnotch::instruction::PayFromInbox {},
+            hazelnotch::accounts::PayFromInbox {
+                cranker: ap(&cranker.pubkey()),
+                circle: ap(circle),
+                seat: ap(&self.seat_key(circle, member)),
+                inbox: ap(&inbox),
+                vault: c.vault,
+                mint: c.mint,
+                token_program: c.token_program,
+            },
+            vec![],
+        );
+        self.send(&[i], &[cranker])
+    }
+
+    pub fn withdraw_inbox(&mut self, circle: &Address, m: &Keypair, amount: u64) -> Result<u64, String> {
+        let c = self.circle(circle);
+        let i = ix(
+            hazelnotch::instruction::WithdrawInbox { amount },
+            hazelnotch::accounts::WithdrawInbox {
+                member: ap(&m.pubkey()),
+                circle: ap(circle),
+                seat: ap(&self.seat_key(circle, &m.pubkey())),
+                inbox: ap(&self.inbox(circle, &m.pubkey())),
+                member_token: ap(&self.ata(&m.pubkey())),
+                mint: c.mint,
+                token_program: c.token_program,
+            },
+            vec![],
+        );
+        self.send(&[i], &[m])
+    }
+
     pub fn balance(&self, token_account: &Address) -> u64 {
         let acc = self.svm.get_account(token_account).unwrap();
         u64::from_le_bytes(acc.data[64..72].try_into().unwrap())

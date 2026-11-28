@@ -24,6 +24,7 @@ Hazelnotch fixes both with one mechanism.
 - **Credit is earned, not declared.** It is 50% of everything you have ever paid on time (capped at $500), and walking away costs twice what you took.
 - **Friends can vouch with cash, not words.** A vouch is escrowed in the vault; it counts like credit for the person it backs, covers their turns if they walk, and comes back when the circle ends.
 - **The order is set by trust.** At start the most trusted seats go first.
+- **Anyone can pay your turn.** Every seat has an inbox — a token account owned by the seat itself. A parent abroad, an exchange withdrawal or an email wallet ([Pollar](https://pollar.xyz)) can send dollars to it; the permissionless `pay_from_inbox` crank credits exactly one turn per round, and anything extra waits as prepaid turns. The member never has to sign, and can take the rest back with `withdraw_inbox`.
 - **Every seat ends with a notch:** an attestation in the [Solana Attestation Service](https://github.com/solana-foundation/solana-attestation-service), written by a CPI from the program. The credential's only authorized signer is the program's own PDA, so a notch cannot be written by hand — not by us, not by anyone. Any app can read a wallet's notches with one `getProgramAccounts` call.
 - **If someone walks,** each missed turn is covered in order: their own holdback, then cash vouched for them, then the circle's small reserve (1% of every pot). A seat that walks before its own turn forfeits its pot to the reserve, which is shared back to everyone who kept paying. The walk is written into their notch.
 
@@ -38,7 +39,7 @@ Hazelnotch fixes both with one mechanism.
 
 Modeled: 20,000 simulated circles of 8 × $50, members with 0–3 past circles, 10% opportunistic walkers, 2% hardship per round ([assumptions and every other cell](results/sim-summary.md)).
 
-Live: a full five-seat demo circle on devnet ([`3AqwQxnf…`](https://explorer.solana.com/address/3AqwQxnfMfUPUNbn5atariTYW8neEdtgthMQKfFPhsoS?cluster=devnet)) ran end to end in 85 s and 33 transactions; a member walked after taking the pot; their next turn was paid from their own holdback, the $400 after that came out of their friend's vouch, and honest members were short **$0** ([results/e2e-devnet.json](results/e2e-devnet.json)).
+Live: a full five-seat demo circle on devnet ([`Chi6uty2…`](https://explorer.solana.com/address/Chi6uty2w7DNjhhciHJTVbuTFiEnmCCn1BfmhsxUZGuo?cluster=devnet)) ran end to end in 162 s and 37 transactions; a member walked after taking the pot; their next turn was paid from their own holdback, the $400 after that came out of their friend's vouch, and honest members were short **$0** ([results/e2e-devnet.json](results/e2e-devnet.json)).
 <!-- numbers:end -->
 
 These are produced by `npx tsx scripts/render-numbers.ts` from the files in [`results/`](results); nothing above is typed by hand.
@@ -47,7 +48,7 @@ These are produced by `npx tsx scripts/render-numbers.ts` from the files in [`re
 
 | Path | What it is |
 |---|---|
-| [`programs/hazelnotch`](programs/hazelnotch) | The Solana program (Anchor 1.2). Circles, seats, vouches, holdback-priced payouts, defaults, SAS notches, Seeker Genesis Token gate. |
+| [`programs/hazelnotch`](programs/hazelnotch) | The Solana program (Anchor 1.2). Circles, seats, vouches, holdback-priced payouts, defaults, seat inboxes, SAS notches, Seeker Genesis Token gate. |
 | [`tests/litesvm`](tests/litesvm) | Integration tests running the real program binary **and the real SAS program binary** (dumped from devnet) in LiteSVM. |
 | [`packages/sdk`](packages/sdk) | TypeScript SDK on `@solana/kit` 8: a Codama-generated client from the IDL, instruction builders with every PDA and remaining account filled in, the payout math mirrored from Rust, and `fetchNotches` — the reader any lender or app can use. |
 | [`packages/engine`](packages/engine) | Server-side runner for demo circles: resident members, a test-dollar faucet and the permissionless crank. |
