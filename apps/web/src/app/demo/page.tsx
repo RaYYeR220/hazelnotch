@@ -14,6 +14,17 @@ type FeedItem = { id: string; text: string; sig?: string; tone?: 'good' | 'warn'
 
 const PLAN_KEY = 'hazelnotch.demo-plan.v1';
 
+/** Turn RPC / program errors into something a person can act on. */
+function friendly(e: unknown): string {
+  const m = String((e as Error)?.message ?? e);
+  if (/AlreadyPaid|0x177d|6013/.test(m)) return 'Already paid for this round.';
+  if (/HoldbackCovers|0x177e|6014/.test(m)) return 'This round is already paid from your held-back pot.';
+  if (/NotActive|6009|SeatDefaulted|6015|-32002|simulat/i.test(m)) return 'The round moved on before your payment landed. You can pay the next one.';
+  if (/blockhash|BLOCK_HEIGHT|expired/i.test(m)) return 'The network was slow and the transaction expired. Try again.';
+  if (/fetch failed|429|503|Too Many/i.test(m)) return 'Devnet is busy for a moment. Try again in a few seconds.';
+  return m.length > 140 ? `${m.slice(0, 140)}…` : m;
+}
+
 export default function DemoPage() {
   const [wallet, setWallet] = useState<KeyPairSigner | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -129,7 +140,7 @@ export default function DemoPage() {
       sessionStorage.setItem(PLAN_KEY, JSON.stringify(p));
       setPlan(p);
     } catch (e) {
-      setError(String((e as Error).message ?? e));
+      setError(friendly(e));
     } finally {
       setBusy(null);
     }
@@ -141,9 +152,10 @@ export default function DemoPage() {
     setError(null);
     try {
       const sig = await payTurn(wallet, plan.circle);
-      push({ id: sig, sig, tone: 'good', text: 'You paid your turn on time. That is a notch in the making.' });
+      push({ id: sig, sig, tone: 'good', text: 'You paid your turn. That is a notch in the making.' });
     } catch (e) {
-      setError(String((e as Error).message ?? e));
+      setError(friendly(e));
+      setTimeout(() => setError(null), 7000);
     } finally {
       setBusy(null);
     }
