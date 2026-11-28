@@ -10,14 +10,14 @@
 
 2. **Open a notch passport.** [Ada's passport](https://hazelnotch.vercel.app/notch/G87zqReBxAaeGh2g9DAGpbbWsifHFTu7EQhCWbr39U1Z) (or your own, linked at the end of the demo): credit line, what her next first-turn pot would pay, and every notch with a link to the attestation in the Solana Attestation Service.
 
-3. **Check that only the program can write a notch.** Open the [SAS credential](https://explorer.solana.com/address/n1EY7QHa3FpVNhLHZnw5byBjXp96H1suWLVrgs9kBCF?cluster=devnet): its authorized signer list has one entry, the program's PDA [`3Knmim1H…`](https://explorer.solana.com/address/3Knmim1HRmFFqBVWVLcSPxesvQz4VQcdxqN2cif3JK3j?cluster=devnet). The write happens inside `seal_seat` ([`programs/hazelnotch/src/lib.rs`](programs/hazelnotch/src/lib.rs), via [`sas.rs`](programs/hazelnotch/src/sas.rs)).
+3. **Check that only the program can write a notch.** Open the [SAS credential](https://explorer.solana.com/address/n1EY7QHa3FpVNhLHZnw5byBjXp96H1suWLVrgs9kBCF?cluster=devnet): its authorized signer list has one entry, the program's PDA [`3Knmim1H…`](https://explorer.solana.com/address/3Knmim1HRmFFqBVWVLcSPxesvQz4VQcdxqN2cif3JK3j?cluster=devnet). The write happens in `write_notch` ([`programs/hazelnotch/src/lib.rs`](programs/hazelnotch/src/lib.rs), via [`sas.rs`](programs/hazelnotch/src/sas.rs)) — separate from `seal_seat`, which moves the money, so no attestation can ever hold a refund hostage.
 
 4. **Read the payout rule.** [`programs/hazelnotch/src/math.rs`](programs/hazelnotch/src/math.rs) — `split_pot` and `cover_missing`, 40 lines with their unit tests. The same arithmetic is mirrored in [`packages/sdk/src/math.ts`](packages/sdk/src/math.ts) so the app shows the exact numbers before anyone signs.
 
 5. **Tests.**
    ```bash
    cargo test -p hazelnotch --lib                               # 12 unit tests
-   cargo +1.97.1 test -p hazelnotch-tests -- --test-threads 1   # 7 full-circle tests in LiteSVM, real SAS binary
+   cargo +1.97.1 test -p hazelnotch-tests -- --test-threads 1   # 10 full-circle tests in LiteSVM, real SAS binary
    npm run test -w @hazelnotch/sdk                               # 6 tests: TypeScript math matches the program
    ```
 

@@ -12,8 +12,12 @@ const IXS: [string, string][] = [
   ['start_circle', 'Fix the payout order: earned credit plus vouched cash, highest first.'],
   ['contribute', 'Pay this round’s turn. Late payments are recorded as late.'],
   ['close_round', 'Permissionless crank. Auto-pays turns from holdbacks, covers misses (holdback → vouch → reserve), splits the pot for this round’s recipient.'],
-  ['seal_seat', 'Permissionless. Refunds leftover holdback and the reserve share, updates the member record, and writes the notch through a CPI to the Solana Attestation Service.'],
+  ['seal_seat', 'Permissionless. Refunds leftover holdback and the reserve share and updates the member record. Money never waits on the attestation.'],
+  ['write_notch', 'Permissionless. Writes the sealed seat’s notch through a CPI to the Solana Attestation Service, signed by the program PDA.'],
+  ['pay_from_inbox', 'Permissionless. Credits one turn from the seat’s inbox — a token account owned by the seat that anyone can pay into (a relative, an exchange, Pollar).'],
+  ['withdraw_inbox', 'The member takes back whatever is left in their seat’s inbox.'],
   ['release_vouch', 'Permissionless. Returns whatever part of a vouch was not spent covering a walk.'],
+  ['refund_forming_vouch', 'Returns a vouch from a circle that never started: the host any time, anyone after three days.'],
 ];
 
 const SCHEMA: [string, string, string][] = [

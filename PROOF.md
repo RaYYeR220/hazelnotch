@@ -14,58 +14,63 @@ Everything below is on Solana devnet and can be opened in an explorer. This file
 | SAS schema `notch` | [`9azNjD2yzdzevpGmYkhKHc62nYrJANR5JbVYoUoNyJX8`](https://explorer.solana.com/address/9azNjD2yzdzevpGmYkhKHc62nYrJANR5JbVYoUoNyJX8?cluster=devnet) |
 | Test dollar mint (6 decimals) | [`4GEbkGqGpwvKWZMCdv7WnvoFyqhPR7hAGea21TwtYZrH`](https://explorer.solana.com/address/4GEbkGqGpwvKWZMCdv7WnvoFyqhPR7hAGea21TwtYZrH?cluster=devnet) |
 
-## One full circle, end to end (2026-11-28 21:55 UTC)
+## One full circle, end to end (2026-11-28 22:48 UTC)
 
-Circle [`Chi6uty2w7DNjhhciHJTVbuTFiEnmCCn1BfmhsxUZGuo`](https://explorer.solana.com/address/Chi6uty2w7DNjhhciHJTVbuTFiEnmCCn1BfmhsxUZGuo?cluster=devnet): five seats, $200 a turn. Bo's seat was backed by $400 that Chidi vouched; Bo took the pot in round 2 and stopped paying. His next turn was paid from his own holdback, the $400 after that from Chidi's vouch, and **honest members were short $0**.
+Circle [`6gRQmTqbZ5m1mFP6ygsPRovosqd2H7Z9CSwz8XAkQPsE`](https://explorer.solana.com/address/6gRQmTqbZ5m1mFP6ygsPRovosqd2H7Z9CSwz8XAkQPsE?cluster=devnet): five seats, $200 a turn. Bo's seat was backed by $400 that Chidi vouched; Bo took the pot in round 2 and stopped paying. His next turn was paid from his own holdback, the $400 after that from Chidi's vouch, and **honest members were short $0**.
 
 | Turn | Member | Pot | Up front | Record | Notch (SAS attestation) |
 |---|---|---|---|---|---|
-| 1 | Ada | $1,000.00 | $690.00 | kept | [`9oLMyfkTdfBJDgbKB4FJnfPJ7V16EHBXH1WZXcz4AhkY`](https://explorer.solana.com/address/9oLMyfkTdfBJDgbKB4FJnfPJ7V16EHBXH1WZXcz4AhkY?cluster=devnet) |
-| 2 | Kofi | $1,000.00 | $890.00 | kept | [`Baox1idFwVHGVyv6gS6hoa3i84rf6f9NVM9oAwukxb3b`](https://explorer.solana.com/address/Baox1idFwVHGVyv6gS6hoa3i84rf6f9NVM9oAwukxb3b?cluster=devnet) |
-| 3 | Bo | $1,000.00 | $990.00 | walked | [`38hKX5L2cMLXAtYAShXT1DLNS7t45SNgVU2pVCvVACAt`](https://explorer.solana.com/address/38hKX5L2cMLXAtYAShXT1DLNS7t45SNgVU2pVCvVACAt?cluster=devnet) |
-| 4 | Lucía (new) | $1,000.00 | $790.00 | kept | [`5e2zRjq4b9QMZtPBWYbgsTXHf3NqMB66ziNHC6zvH6wg`](https://explorer.solana.com/address/5e2zRjq4b9QMZtPBWYbgsTXHf3NqMB66ziNHC6zvH6wg?cluster=devnet) |
-| 5 | Visitor | $1,000.00 | $990.00 | kept | [`Hrvs4PZ5cktDicNZRbD5qeiByTdzMKB4V4s4HGfAQXhX`](https://explorer.solana.com/address/Hrvs4PZ5cktDicNZRbD5qeiByTdzMKB4V4s4HGfAQXhX?cluster=devnet) |
+| 1 | Ada | $1,000.00 | $690.00 | kept | [`8SBDcxBU33sFZjRx6T9tCbTRUCV1bmy8X58MDvSgk7fc`](https://explorer.solana.com/address/8SBDcxBU33sFZjRx6T9tCbTRUCV1bmy8X58MDvSgk7fc?cluster=devnet) |
+| 2 | Kofi | $1,000.00 | $890.00 | kept | [`FwyJ3HgAv8tsr2P3fDfGQDRJRgW5ygMQtJCy8q4zF8tu`](https://explorer.solana.com/address/FwyJ3HgAv8tsr2P3fDfGQDRJRgW5ygMQtJCy8q4zF8tu?cluster=devnet) |
+| 3 | Bo | $1,000.00 | $990.00 | walked | [`JCKUhUsYH79EB98344QKJEvqimJ6KZ9YJdfKeBC4EevQ`](https://explorer.solana.com/address/JCKUhUsYH79EB98344QKJEvqimJ6KZ9YJdfKeBC4EevQ?cluster=devnet) |
+| 4 | Lucía (new) | $1,000.00 | $790.00 | kept | [`8EK83CTMGDdhPREJ1H3Y2y3J54TP35BSRGHwqLuQsBVj`](https://explorer.solana.com/address/8EK83CTMGDdhPREJ1H3Y2y3J54TP35BSRGHwqLuQsBVj?cluster=devnet) |
+| 5 | Visitor | $1,000.00 | $990.00 | kept | [`35NzNgGrvD2y12HcJMPXEEMcaGXNBK2qR1cxVoz4XEyS`](https://explorer.solana.com/address/35NzNgGrvD2y12HcJMPXEEMcaGXNBK2qR1cxVoz4XEyS?cluster=devnet) |
 
 Ada's credit was capped, so part of her early pot was held back; Lucía had no history and went late; the visitor, new as well, went last and owed nothing more when the pot came.
 
-### Every transaction (37, in order)
+### Every transaction (42, in order)
 
 | Step | |
 |---|---|
-| Visitor wallet funded (devnet SOL + test dollars) | [tx](https://explorer.solana.com/tx/sZ2tvrvmtUUrXegceFvKJVKZcQMHhE5HtHb63tf52bN6AX6GZmv7oa9ifkDN4jCHbCbY8ot7LGpGWJCLuLYVQK1?cluster=devnet) |
-| Visitor takes the last seat | [tx](https://explorer.solana.com/tx/4br3e4bvc6YtAAGebvxFxRc52aGfmMEge39nknJqpMiULYWHyD5WBvs3MVD9j2izC597uQ2J9LA1mXAWmU2YmgBK?cluster=devnet) |
-| Circle starts; payout order fixed by trust | [tx](https://explorer.solana.com/tx/5aPZ9t2bCsKMRQJgQsuMQ4JvAE4Vd6cVfajWFR3QDCAFBasV7n6YqbGzxZizFJpyLSTDPxZrByUWBsuSwz97itHx?cluster=devnet) |
-| Ada pays a turn | [tx](https://explorer.solana.com/tx/5hh4VCofpqXFVJBqxqgqdd952BirHQ7feW3Y6Yy1is2A9EiGrB4kHjia2vzwwxDPqV66382Ex6oDZhyzXLKEeGrv?cluster=devnet) |
-| Kofi pays a turn | [tx](https://explorer.solana.com/tx/3p9xK6rWoa1Zx5otEQaB46HxMuz8HzHEktBYhoH8yBaBeLxgDg2bAdqnXUBjGKfuJXxGTjx4Lgi3pPk9UVwL63RP?cluster=devnet) |
-| Bo pays a turn | [tx](https://explorer.solana.com/tx/2AHkLRjCuPnDST5HPFEdZtFYNjCQTUK81UBFqu1TETwY1LrwBP3Cg3u2edQVQ5Q8upAaoZwyv5BvijMfHpzvyoAP?cluster=devnet) |
-| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/42aAKRG5h8waxfJSbTeZgFQo2qT2uTRxuNNz5fL7njN2kMider5SMLMaXoiPvxYrSUh6JYYc9mTXHWa4LWS16xKJ?cluster=devnet) |
-| Visitor pays round 1 | [tx](https://explorer.solana.com/tx/2vvxtCvUeUBPkeMuE86nnirZPtWG4JfBoCMU1YBw6pEgG6s7TDhTLfDhwuyWqufRqrdLhvm54F6fBrvF7Xa7Terq?cluster=devnet) |
-| Round 1 closes; pot split and paid | [tx](https://explorer.solana.com/tx/3AHpKJDSh3i8oFdUPrQRsLEw95SXJCkq6cknbDyk1PxuCMLisSAYWdL7LyitXAVne6c4YyHpjRzVQLhVGxL4z18x?cluster=devnet) |
-| A relative sends the visitor's round 2 turn into the seat inbox (plain transfer) | [tx](https://explorer.solana.com/tx/5mssyUS942AjUyMeqWecchPa6jN9pjTpFWTTwPPkQNngcuQSUqRPdsXrkmqVyJZxK61xFQkGg5m74io1LzsxsjDf?cluster=devnet) |
-| Crank credits Visitor's turn from the seat inbox (pay_from_inbox) | [tx](https://explorer.solana.com/tx/4MHpgoEXt8YJE6X2CBwta78nPNz8wPckewkM3mSLhmFLpSrheNr4vxYAPi79Spy2azcvQmtNgWptV75S7zcHTTUQ?cluster=devnet) |
-| Kofi pays a turn | [tx](https://explorer.solana.com/tx/vQZegU774zyK9qicoRBa8mMi96pxKWRjR7ZuYDK1EUrohnJBwJKK5m2xymzi9Wb5Zc1K3VykzMkR5Dz5TvCDBii?cluster=devnet) |
-| Bo pays a turn | [tx](https://explorer.solana.com/tx/GC8TZ3cByP1vRBD3KUypsKedLMAMhAwGeujJhcifVzXWsLf487dkuvAM3PkH5UhdADzqdatVSDRwczHitSejCWf?cluster=devnet) |
-| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/fp1WVPbDS9g1Z1BD9Sj5WYxatKaQ2afxCfvaDUxdhCc9shLWypq31PQoX9c5TeZrLKvp6m3B6qfngYb7BBiLfnt?cluster=devnet) |
-| Round 2 closes; pot split and paid | [tx](https://explorer.solana.com/tx/5VkCv24LwXPNGnVC95BEcH2Wu1z5AVAu7meKsZ15LGCgqxjhdru9bz1eh7LSHdxmbcDk2GZrf3LTjzhppsAN8UF2?cluster=devnet) |
-| Visitor pays round 3 | [tx](https://explorer.solana.com/tx/mApmg6QWiMwyCUKJy3gsydJ3nBVXR6nj8snz4we9g7sEfN6ZkioBJe5syyDRf9SsjEsBSHkPSyrMsiqgAoCVJzo?cluster=devnet) |
-| Ada pays a turn | [tx](https://explorer.solana.com/tx/wPVonW6Smza7ypwpSR8VGKqPQXSKDctmhsrG6dn55e694xEvtwHrSrVfZ6zz5r7kpwmzVTNyGXN2QBpuNxVT1f3?cluster=devnet) |
-| Kofi pays a turn | [tx](https://explorer.solana.com/tx/3SY1mpqnca1cBE8GqJjCaUi7ErpGK1suXcZiSfRUwfQ3V3xULmAnA6RpgvpBBSyaeBfWM7Z5YKAo8jGQDeveHFbm?cluster=devnet) |
-| Bo pays a turn | [tx](https://explorer.solana.com/tx/2WQDBwuibWiPBQCK1fPmFTWE32vxSNh34tMmbkRBhGGEhTydaaA4JnNN3rZHQCWP3cPjBXHkaKeH9Cwmjh27F5df?cluster=devnet) |
-| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/qKbFyaTVpw9rqLaX4BnWvMKYvYVP2oUgyTGsk1tju1sEcUNARWkeUDXg3scGUsLQPk69Rtjj76qjXYT3jbGERqA?cluster=devnet) |
-| Round 3 closes; pot split and paid | [tx](https://explorer.solana.com/tx/5QWydwPDG81B1W7giMYAUG51jHg74evMrT8pwsQN9GWDYxMs27Ra1gToN3QJv4BTps7wYA7nrMNoH3krghWcjzjZ?cluster=devnet) |
-| A relative sends the visitor's round 4 turn into the seat inbox (plain transfer) | [tx](https://explorer.solana.com/tx/dsuMUhTGRwVZ3t6enUMmKxpSkjxNmRK2XVTx2LA856NjxUdMsXS43pWG1AKo3vaAgaZ4ELMUwGqnRn7G2yLKJSx?cluster=devnet) |
-| Crank credits Visitor's turn from the seat inbox (pay_from_inbox) | [tx](https://explorer.solana.com/tx/gpWVsE2ArGHDaTmib5QmLvhDSMTnjnYNtykFb7T98jpvEKsyKRJzDzWPr7ByVYixfLTbb9nTdeJShfgbN6SRmmv?cluster=devnet) |
-| Ada pays a turn | [tx](https://explorer.solana.com/tx/3VhyHYueiH17Eptxpv7YH6qB9RAt9S4PTMLCbNZRhwoaHPRSBUXetUabsSuci1W7DeKhHVrH4k8a6shig817Cmsq?cluster=devnet) |
-| Kofi pays a turn | [tx](https://explorer.solana.com/tx/FjJxNPQ5Pexv6EuVig8ThNJdksAktzgzKkSTUWUGX9pZjipzoV778egewvdFb1hrwHCGMWUBhVcWLWH4VTga8Me?cluster=devnet) |
-| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/yfF5XtnnahMNYtdMqBe2ZisjFFAUkzse5QTFmqfLr7qmWByS2hzwYYyEKhM5MYbxGyDEWrvzJdR563hDHhz1gNt?cluster=devnet) |
-| Round 4 closes; pot split and paid | [tx](https://explorer.solana.com/tx/3RTnpNrN2TatkgkmNVLf1jcnsq84kMS6HiMGdL1TBArpbSpbngWYpBKyBkQxUxcm4df6sN1yiCPT6EEHoqJW958q?cluster=devnet) |
-| Visitor pays round 5 | [tx](https://explorer.solana.com/tx/p6ZeKNcKywmnzifM8J7m9HcM9ACKYvCkSm99czCuyC581BGNBPxkxKiM1XB6xFxRjSjQKVpPpM6vaX5Vp6Nfims?cluster=devnet) |
-| Ada pays a turn | [tx](https://explorer.solana.com/tx/2MvuXMtNs5J8aQaM7a7kStd9oWUCfBjfqUs29yDxbz9Q8nQ5ZyyCHq27jzAvrQ8F7Mbg32vmVempxxQVJr4YQARh?cluster=devnet) |
-| Kofi pays a turn | [tx](https://explorer.solana.com/tx/ShB5c8AhZQk3GFgZpEBHMUKdWsYAyhbpvJUHSWdfw5k2vaUhFdcr8toAKuN2fkRPj6EQdC3QfWtkviVfPqx7ZWN?cluster=devnet) |
-| Round 5 closes; pot split and paid | [tx](https://explorer.solana.com/tx/4gSsNJXrpM4eFrvvAJ6QHz1ycBNcwTqmyoy79RC53xZ2S73EPSrPSuyUakAg1MQPyN35DXsGiB7Nwgjyon7N3Grz?cluster=devnet) |
-| Notch written for Ada (CPI into SAS) | [tx](https://explorer.solana.com/tx/5wgTzRVRgY3aT2Ai8Fax9WsNisXx2NSq9CDe2AfKFTBL7r8maErYaGBmF7QN5qY3SVTJ3KuUsMs4wLyWbVecAbek?cluster=devnet) |
-| Notch written for Kofi (CPI into SAS) | [tx](https://explorer.solana.com/tx/4kUtQPD1PiCpkmY1k8He6ubeZAEydNzEvwpwEsXVAswaxBjF9Wwx2cj8HwsG5ogrnE44y4PCdTTcuawCZkKtmefj?cluster=devnet) |
-| Notch written for Bo (CPI into SAS) | [tx](https://explorer.solana.com/tx/4oNCXtYbz1pjTNTbYxRbJZsqgNUAs19tCZhXX6gPFzu65HDorfqXsC2myU1jFMgZZ9AEFtEruDJhbNGecue6YLxS?cluster=devnet) |
-| Notch written for Lucía (new) (CPI into SAS) | [tx](https://explorer.solana.com/tx/2ambmNPnxWUft819DjyZG9Ts7FT5mYL19VLK5KZ4efbtTxbSXtdmvt8JPUR4S5VMSd3ewqRAN4kY38uJ78XKyuQY?cluster=devnet) |
-| Notch written for Visitor (CPI into SAS) | [tx](https://explorer.solana.com/tx/Pst8uj4RfxSopAzdBsWQW3TCgmnwpG6xzyVScDB13JSa5rhUDmDr12co3kgPzwesaN7awd8CYYE6h7kYxP4CwRK?cluster=devnet) |
-| Chidi's vouch for Bo settled | [tx](https://explorer.solana.com/tx/3ia7ByzHc1yhmTbp1r76FbmFdYourASRJmBdmeib8hd6hPASqFTqP55SpgDWwjXoVZ9XsxUqUtKvx9BTTf9kY3pQ?cluster=devnet) |
+| Visitor wallet funded (devnet SOL + test dollars) | [tx](https://explorer.solana.com/tx/zRBgFYPBM1PS8zTMMnMmNEAi8nSA7XhNMxNybAswmqGqkw6vUfhK7a9uDuJjSbc2BH1WCCAfzCiGSiHfwj5c1ei?cluster=devnet) |
+| Visitor takes the last seat | [tx](https://explorer.solana.com/tx/4t7rK1bSXZ4GW3CPhXWKEKghQYud7wutVJFezNsnLxbQcC953o5NWtDRp4jdpLgp4uL1cdXMk6wo2R7NpHjzZRi9?cluster=devnet) |
+| Circle starts; payout order fixed by trust | [tx](https://explorer.solana.com/tx/4TMmX2Tj9MrJJ7QXd2S8fQp8ngfsbP6HugoczKMUZwSoRV28y2W8CmzWoTZJEofmAtfHiQrtwwppcB5xKwzRWDdF?cluster=devnet) |
+| Ada pays a turn | [tx](https://explorer.solana.com/tx/5j8TdPox25v6oP9zWJubmVMiicrGcFQA54P8FqQi23QyUyoH9hSfANg2LNedeMCvw6HxxmpurMJ8fsyDnWiMatA5?cluster=devnet) |
+| Kofi pays a turn | [tx](https://explorer.solana.com/tx/5G9y17pRBc6KruiBEKHcxt3hZX5cihccoSFsd12CkwxaAYkJp95ePCmtW6FoPtzhx48kuhz4zkDRpaVAQ7pkLd5B?cluster=devnet) |
+| Bo pays a turn | [tx](https://explorer.solana.com/tx/BJqRjPHtvLsofgFCoesJqz8UAvN9CSsEnjADgqsEJLyHrn7urkUimSSWavdSX31v6nXzP7chwWNxQTiRGSKudFp?cluster=devnet) |
+| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/2BmbMn7ktsEWYV5mrg7vAFVCjGKquv5tF9318qAwmcaYPMJMdEzhUvdfttB8com1LkdSzYtAZFygSj9yAjL2L3g3?cluster=devnet) |
+| Visitor pays round 1 | [tx](https://explorer.solana.com/tx/427rpmuE4DBNVVatu6dk8wwmkv5CTyxyPbPdrC2FuKZn2GWdx7kEu9AVd5nioctXUCBcfCcBS2VpjcETRVNkxjy3?cluster=devnet) |
+| Round 1 closes; pot split and paid | [tx](https://explorer.solana.com/tx/4skfYfhTEXk3CMJgkranhu8ofGXyKe2DhwURWUmzqpBUu2y1HmYwjkEGxnhjsk22TXpW3wexE8RbWSHxwvAnLCHv?cluster=devnet) |
+| A relative sends the visitor's round 2 turn into the seat inbox (plain transfer) | [tx](https://explorer.solana.com/tx/36DNpwyHmG2DHqbD4rGhuycPeLjTDYZ5559vnwqgyVEcxoVdgENs1o8z3Cto5NYd5zcgi3pMLH2NvH7Lk91JN39W?cluster=devnet) |
+| Crank credits Visitor's turn from the seat inbox (pay_from_inbox) | [tx](https://explorer.solana.com/tx/55uVFkAcUrnwy2E9239ticxxyxsb86mdGX5fSSZXAxcRj6FYoR3xcJ5Jd2ffrJE6kCCMLoaPPtpDVpp5oKWHxReH?cluster=devnet) |
+| Kofi pays a turn | [tx](https://explorer.solana.com/tx/gAyuaxJkXKyvsQvZFjVmzFNXj11qTnECWN7FwPoSwi5NPWFB7rRspGuAHYK8cNooxW1WYPjCyh286vM6xDyP73G?cluster=devnet) |
+| Bo pays a turn | [tx](https://explorer.solana.com/tx/2mePVrMKjm4fCta9tz9eTwkbbNGniawZgdm1Nbco6993b88sKXz176Lf1Y6akicyeYjDsUFLfDaLMBf6GAWN48e4?cluster=devnet) |
+| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/p9mjh93iDkHtjENW5kaS45xASCxPd5j7AyGptqLHe3T7rRxDYt6b22hsxEndJdDF6n7ubbs26fh44FC1RSFxbYg?cluster=devnet) |
+| Round 2 closes; pot split and paid | [tx](https://explorer.solana.com/tx/35mUqoZhReeGQXG1fWPh9hpndecxe1ZdgiHZSCWMzjnEeKD4Y6Vewp5YXBgww2SyVrfTfNwfdsFh9r4fuD15b7MH?cluster=devnet) |
+| Visitor pays round 3 | [tx](https://explorer.solana.com/tx/a7XjEiR7K5PJ8RUPX5DqfP5zdzwSAFyq9CV7iNkMBoHwpeRHvC8qWQLZWa2FF6ATHNqqyPPtVLqMtvupJaZeAjS?cluster=devnet) |
+| Ada pays a turn | [tx](https://explorer.solana.com/tx/3UKb3DCKB4abtT8k9hEjFov2wencZNF4xvpwgtR9nQdYdwst7MfmqbzgTz2wn92JjRihPC4YYVXRqCQeppXXy7j7?cluster=devnet) |
+| Kofi pays a turn | [tx](https://explorer.solana.com/tx/2GVBb8Zgd4iambufEFLM3eXd7cKwLDFLfWZ8kXU9XP3AotmJgP3WWveZMeAsYA939Ajw1xwdNj1sd39ms9vTBaTn?cluster=devnet) |
+| Bo pays a turn | [tx](https://explorer.solana.com/tx/3XwMcDHjpRYXJ1LiY9zdo7t9oCGfHbDY6iCw6ocAu8yUp9tLBQvKNQkvq4SJNWeFfqGCCysKg59UJ13HbhJXrZVG?cluster=devnet) |
+| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/2iMVZi2dbA2rWmLBAr1PPf7nWcv15qMD3MPp3Q8247aEmuGYNegH4drCDtmsghYDrU92sbeDnuEyWWdLtyDykUTV?cluster=devnet) |
+| Round 3 closes; pot split and paid | [tx](https://explorer.solana.com/tx/5FiS9L1b8c4Tcg1mrH6mJonZ3Bj7bGAAmqDVZRMS6RaS4KpxCvVydyeBBLiEe5RMU8PjcEmswvmJSuYCGVEMPAGC?cluster=devnet) |
+| A relative sends the visitor's round 4 turn into the seat inbox (plain transfer) | [tx](https://explorer.solana.com/tx/4jMKwneNcSD3X151xmUhGmayuemz76KStU79HNzTEmMmJghVzCUpwuLrC2qFxMszk31S7d6feCTPU7EUcobE9Zra?cluster=devnet) |
+| Crank credits Visitor's turn from the seat inbox (pay_from_inbox) | [tx](https://explorer.solana.com/tx/3sdQNCye6WJBbAkVAkHf3R9FuwewiSz3qYSbCW9Dj6UbnTEYg2j9nxQFwRFWmp8rytwJRzXfKhFbvY11ykkHsQiB?cluster=devnet) |
+| Ada pays a turn | [tx](https://explorer.solana.com/tx/45r6wAE9i1ZRUZQ48bserzfYD4Uv3MjeMTMU2EtwpFPmSvx98FMeREK3LdDJm2osHo2Y5bUfkBtjcWP6KSuY3u43?cluster=devnet) |
+| Kofi pays a turn | [tx](https://explorer.solana.com/tx/49x9jkkd2xim5G13Cc4d7f5TwnEojNYiCCaCisuEqQDVvvTmsG3wAz7rLUX4LHi1inz3MH1mrRg8UzTwZYRvQMb?cluster=devnet) |
+| Lucía (new) pays a turn | [tx](https://explorer.solana.com/tx/5atSPZnoGFusZHKBSET7cH7eCNcvQLvsqhrp7uRgyx6hwAnofTKdEMgWU764PbB8N3kuLb2KgWPRu3eXi8nwJySS?cluster=devnet) |
+| Round 4 closes; pot split and paid | [tx](https://explorer.solana.com/tx/cqwHo4UccBHTXvrHX8t4wphra4VzSNMgDuvGrDPqWAVHQ6TEsbfeC8HvNfQfsFPYmAJirkLUBFMs81Fr9HfxgTm?cluster=devnet) |
+| Visitor pays round 5 | [tx](https://explorer.solana.com/tx/2rwd8MjWEsTp2njYNTd35usr33egzQcD4BMe82fn2f6hEVijeFabZdFFUuSyu3JBTd1F3zpLqeNj5KkXwCNKV7X7?cluster=devnet) |
+| Ada pays a turn | [tx](https://explorer.solana.com/tx/65MYNVyERdYx2M5gVcTByoFCYnJT7U6BCozp4pAcuwedtvmkWgyMEXzbkAvyLmDFgxhB1VUJsXJFMnFvo4GdfW3x?cluster=devnet) |
+| Kofi pays a turn | [tx](https://explorer.solana.com/tx/2o27tH3h1PdDfEBKvCQXVqnqp8G4VTwzFqiwR3UPy9HTYWwBjcmXsUXhB4X8PmhWbCwMntEfJr8Wuq9AinWQEyDW?cluster=devnet) |
+| Round 5 closes; pot split and paid | [tx](https://explorer.solana.com/tx/5Fvcku9BmQVvdgFdJipjhKLmDrkA6xyy33hrrBXvZwC6iQmAdtcxp5EmeeBx6Yga9b5UpB2L3axBaPv6svmeThwJ?cluster=devnet) |
+| Seat settled for Ada (refunds, record) | [tx](https://explorer.solana.com/tx/26dgBZ1Csn6GP4J2e3HCksJzUisyhTipkfgp7AXvM4CNX8yugHW2pzRPeM9mtGR7ahPeCxmVZ4kMgAtn7aCNwBD2?cluster=devnet) |
+| Seat settled for Kofi (refunds, record) | [tx](https://explorer.solana.com/tx/5f8cPMzYGcjopELz6ENBggjBPrHQGCjAWZCXsA8J5f9KkKRwPfVpFRTat8TdAmodkAL6jpzBHmwSKaHCsdfyKM1d?cluster=devnet) |
+| Seat settled for Bo (refunds, record) | [tx](https://explorer.solana.com/tx/4YqGrXtnk2emD1d1pZFuPDW74Z7ShssYmzrmFt3PYU9QS9AJ7genAK5J2sfEUhdZssNpJXPNet678uGuYt41hson?cluster=devnet) |
+| Seat settled for Lucía (new) (refunds, record) | [tx](https://explorer.solana.com/tx/45b8cxrkvggiQqRYvSScFTdDnLEMvFbCY6V1gfLar1cF4ZktB59SZwoyp3qR4bnZrf9dMoVsmFBvJWR7Cc9tLH6x?cluster=devnet) |
+| Seat settled for Visitor (refunds, record) | [tx](https://explorer.solana.com/tx/8McyGYcmg5ZVhczMGpJSQK58fud3ucaDUy4xaQGAuiGvYbrd1PXDTeiDGgoezD5JDdeyqyHXVakHSZqor9CzQum?cluster=devnet) |
+| Notch written for Ada (CPI into SAS) | [tx](https://explorer.solana.com/tx/SjGrYiwBzUjJ38ULiM1wZZyWBUEnE7Q7WGhYopSrAVs63gUaWQZemZw3VAn7nV2vNp57f9T1y3EyypvejSGrVki?cluster=devnet) |
+| Notch written for Kofi (CPI into SAS) | [tx](https://explorer.solana.com/tx/aNBCdMno243rxSt9rRuyGKwyeoCnxRfAk6TkeKxZ3WGtvJqoU1bQ82NdVhFCdv6aF2EvkpQSx5R84c4GYiS2nK2?cluster=devnet) |
+| Notch written for Bo (CPI into SAS) | [tx](https://explorer.solana.com/tx/394kCHAMoGuu22R1iSDtbhdopuZF38S3hpNpbJew971Bwzwxhu3NnDBBqJw778Reup3NAo1jNAYhdHGuMWDxNMpK?cluster=devnet) |
+| Notch written for Lucía (new) (CPI into SAS) | [tx](https://explorer.solana.com/tx/XL81JoWZVTx5MFxzPiHgvztGNpmJCGuxRRnw5f73mfKhEEiVk5FQ132obHyQqPtkxnsj4JsqfipUp4uJPspwuEc?cluster=devnet) |
+| Notch written for Visitor (CPI into SAS) | [tx](https://explorer.solana.com/tx/5jVvdD5T1g9duKtfkuYYNroJuuSaoEWgSm3xFdFghCu5ChQSGUAHPdSa2y3W5Fvmzut2iaAcdtsUceWuXt2KHtSm?cluster=devnet) |
+| Chidi's vouch for Bo settled | [tx](https://explorer.solana.com/tx/3KzvWMJyETwguVhc3id5AvdhA5q1iPFhfak3dWb4mjnHWj1Wnbw7fxSxLhpsLawfja5aW54xpHJE5cGjauLujpYr?cluster=devnet) |
