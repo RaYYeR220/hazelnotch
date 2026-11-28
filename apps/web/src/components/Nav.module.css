@@ -1,0 +1,9 @@
+.nav { border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; height: 76px; display: flex; align-items: center; gap: 36px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; }
+.links { margin-left: auto; display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+.links a { text-decoration: none; }
+.links a:hover { color: var(--fg); }
+.open { font-size: 14px; font-weight: 500; padding: 9px 16px; border-radius: var(--radius-btn); background: var(--fg); color: var(--bg); text-decoration: none; }
+@media (max-width: 960px) { .links { display: none; } .open { margin-left: auto; } }
+@media (max-width: 480px) { .wrap { padding: 0 16px; } }

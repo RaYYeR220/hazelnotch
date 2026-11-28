@@ -37,6 +37,7 @@ const numbers = {
   },
 };
 writeFileSync('results/numbers.json', JSON.stringify(numbers, null, 2) + '\n');
+writeFileSync('apps/web/src/lib/numbers.json', JSON.stringify(numbers, null, 2) + '\n');
 
 const block = `<!-- numbers:start -->
 | | Plain circle | Full collateral | **Hazelnotch** |

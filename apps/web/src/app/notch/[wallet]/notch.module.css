@@ -1,4 +1,5 @@
-.page { min-height: 100vh; padding: 0 clamp(16px, 4vw, 48px) 80px; max-width: 1180px; margin: 0 auto; }
+.page { min-height: 100vh; padding: 0 40px 80px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 480px) { .page { padding: 0 16px 64px; } }
 .head { display: flex; align-items: center; justify-content: space-between; height: 72px; border-bottom: 1px solid var(--line); }
 .brand { font: 600 17px var(--font-sans); letter-spacing: -0.01em; color: var(--fg); text-decoration: none; }
 .navLink { font-size: 14px; color: var(--fg); text-decoration: none; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); padding: 8px 16px; }
@@ -30,4 +31,4 @@
 .lender h2 { font: 500 32px/1.1 var(--font-display); letter-spacing: -0.03em; margin: 0 0 12px; }
 .lender p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
 .lender code { font-family: var(--font-mono); font-size: 12px; word-break: break-all; color: var(--fg); }
-.code { margin: 0; background: var(--fg); color: var(--bg); border-radius: var(--radius); padding: 20px; font: 400 12.5px/1.6 var(--font-mono); overflow: auto; }
+.code { margin: 0; background: var(--surface); border: 1px solid var(--line-strong); color: var(--muted); border-radius: var(--radius); padding: 20px; font: 400 12.5px/1.6 var(--font-mono); overflow: auto; }

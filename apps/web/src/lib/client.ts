@@ -44,6 +44,7 @@ export const api = {
   newDemo: () => post<{ circle: Address; walker: Address; voucher: Address; host: Address }>('/api/demo/new', {}),
   tick: (circle: Address, walker?: Address) => post<TickResponse>('/api/demo/tick', { circle, walker }),
   notches: async (wallet: Address) => (await fetch(`/api/notches/${wallet}`)).json() as Promise<NotchesResponse>,
+  residents: async () => (await fetch('/api/demo/residents')).json() as Promise<Resident[]>,
 };
 
 export async function joinCircle(wallet: KeyPairSigner, circle: Address) {
@@ -113,6 +114,16 @@ export type Snapshot = {
   feeBps: number;
   vault: Address;
   members: MemberView[];
+};
+
+export type Resident = {
+  key: string;
+  name: string;
+  wallet: Address;
+  notches: number;
+  defaults: number;
+  creditLine: string;
+  creditAvailable: string;
 };
 
 export type TickResponse = { actions: string[]; status: string; round: number; snapshot: Snapshot };

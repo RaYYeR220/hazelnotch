@@ -15,6 +15,7 @@ import {
 } from '@hazelnotch/sdk';
 import { botNames, engineEnv } from '@/lib/server';
 import { deployment, explorer } from '@/lib/deployment';
+import { Nav } from '@/components/Nav';
 import styles from './notch.module.css';
 
 export const metadata: Metadata = { title: 'Notch passport — Hazelnotch' };
@@ -41,15 +42,9 @@ export default async function NotchPage({ params }: PageProps<'/notch/[wallet]'>
   const name = names[wallet];
 
   return (
+    <>
+    <Nav />
     <main className={styles.page}>
-      <header className={styles.head}>
-        <Link href="/" className={styles.brand}>
-          Hazelnotch
-        </Link>
-        <Link href="/demo" className={styles.navLink}>
-          Run a circle
-        </Link>
-      </header>
 
       <section className={styles.top}>
         <p className={styles.eyebrow}>Notch passport{name ? ` · ${name}` : ''}</p>
@@ -129,5 +124,6 @@ const notches = await fetchNotches(rpc, '${wallet.slice(0, 8)}…', {
 summarize(notches); // { circles, turnsKept, turnsDue, defaults, creditLine, … }`}</pre>
       </section>
     </main>
+    </>
   );
 }

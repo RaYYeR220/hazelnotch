@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Address, KeyPairSigner } from '@solana/kit';
 import { CircleRing } from '@/components/CircleRing';
-import { api, browserWallet, dollars, joinCircle, payTurn, type Snapshot } from '@/lib/client';
+import { Nav } from '@/components/Nav';
+import { api, browserWallet, dollars, joinCircle, payTurn, type Resident, type Snapshot } from '@/lib/client';
 import { explorer } from '@/lib/deployment';
 import styles from './demo.module.css';
 
@@ -21,11 +22,13 @@ export default function DemoPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const [residents, setResidents] = useState<Resident[] | null>(null);
   const seen = useRef(new Set<string>());
   const ticking = useRef(false);
 
   useEffect(() => {
     browserWallet().then(setWallet);
+    api.residents().then((r) => Array.isArray(r) && setResidents(r)).catch(() => {});
     const saved = sessionStorage.getItem(PLAN_KEY);
     if (saved) setPlan(JSON.parse(saved));
     const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 500);
@@ -162,13 +165,9 @@ export default function DemoPage() {
   const myTurn = snap && me ? snap.order.indexOf(me.wallet) : -1;
 
   return (
+    <>
+    <Nav cta={false} />
     <main className={styles.page}>
-      <header className={styles.head}>
-        <Link href="/" className={styles.brand}>
-          Hazelnotch
-        </Link>
-        <span className={styles.net}>Solana devnet · real transactions</span>
-      </header>
 
       <section className={styles.grid}>
         <div className={styles.stage}>
@@ -178,9 +177,9 @@ export default function DemoPage() {
             <div className={styles.placeholder}>
               <h1>Run a savings circle.</h1>
               <p>
-                Five seats, $20 a turn, a new round every 20 seconds. Four seats are taken by members with real histories on devnet: Ada and Kofi have
-                notches from earlier circles, Lucía is new, and Bo is backed by $60 his friend Chidi vouched. You take the fifth seat with a wallet
-                that lives in this browser. No install, no funds of your own.
+                Five seats, $20 a turn, a new round every 20 seconds. Four seats are taken by members with real records on devnet, and Bo&apos;s seat
+                is backed by $60 his friend Chidi vouched. You take the fifth seat with a wallet that lives in this browser: no install, no funds of
+                your own, and every button is a real transaction.
               </p>
               <button className={styles.primary} onClick={start} disabled={!wallet || !!busy}>
                 {busy ?? 'Take a seat'}
@@ -190,6 +189,38 @@ export default function DemoPage() {
         </div>
 
         <aside className={styles.side}>
+          {!snap && residents && (
+            <div className={styles.card}>
+              <div className={styles.cardHead}>
+                <span>Who&apos;s at the table</span>
+                <span className={styles.mono}>live records</span>
+              </div>
+              <ol className={styles.order}>
+                {residents
+                  .filter((r) => r.key !== 'chidi')
+                  .map((r) => (
+                    <li key={r.key}>
+                      <span className={styles.mono}>·</span>
+                      <span>
+                        <Link href={`/notch/${r.wallet}`}>{r.name}</Link>
+                      </span>
+                      <span className={styles.mono}>
+                        {r.key === 'bo' ? 'vouched $60 by Chidi' : r.notches === 0 ? 'no notches yet' : `${r.notches} notches · credit ${dollars(r.creditAvailable)}`}
+                      </span>
+                    </li>
+                  ))}
+                <li className={styles.mine}>
+                  <span className={styles.mono}>·</span>
+                  <span>You</span>
+                  <span className={styles.mono}>open seat</span>
+                </li>
+              </ol>
+              <p className={styles.hint}>
+                Order is set by trust when the circle starts: earned credit plus vouched cash, highest first. Bo will take the pot and stop paying — watch
+                what covers him.
+              </p>
+            </div>
+          )}
           {snap && me && (
             <div className={styles.card}>
               <div className={styles.cardHead}>
@@ -318,5 +349,6 @@ export default function DemoPage() {
         </aside>
       </section>
     </main>
+    </>
   );
 }
