@@ -5,6 +5,9 @@
 import { createHash } from 'node:crypto';
 import {
   address,
+  getBase58Decoder,
+  getBase64Encoder,
+  type Base58EncodedBytes,
   createKeyPairSignerFromBytes,
   createKeyPairSignerFromPrivateKeyBytes,
   type Address,
@@ -21,6 +24,7 @@ import {
 import {
   closeRoundIx,
   configPda,
+  PROGRAM_ID,
   createInboxIx,
   inboxAddress,
   payFromInboxIx,
@@ -43,6 +47,8 @@ import {
   vouchIx,
   vouchPda,
   fetchAllMaybeVouch,
+  getCircleDecoder,
+  getCircleDiscriminatorBytes,
   CircleStatus,
   SeatStatus,
   VouchStatus,
@@ -343,6 +349,50 @@ export async function ensureInbox(env: EngineEnv, circle: Address, member: Addre
   const { value } = await env.conn.rpc.getAccountInfo(inbox, { encoding: 'base64' }).send();
   if (!value) await send(env.conn, env.admin, [await createInboxIx({ payer: env.admin, circle, member, circleData: c.data })]);
   return inbox;
+}
+
+/**
+ * Demo circles a visitor walked away from mid-way keep the residents' credit
+ * tied up. Finish them: every step is permissionless and past its deadline, so
+ * the crank just carries each one to the end (walkers covered, notches written).
+ */
+export async function finishStaleCircles(env: EngineEnv, opts: { budgetMs?: number; maxCircles?: number } = {}) {
+  const started = Date.now();
+  const budget = opts.budgetMs ?? 45_000;
+  const b = await bots(env);
+  const disc = getBase58Decoder().decode(getCircleDiscriminatorBytes());
+  const rows = await env.conn.rpc
+    .getProgramAccounts(PROGRAM_ID, {
+      encoding: 'base64',
+      filters: [
+        { memcmp: { offset: 0n, bytes: disc as Base58EncodedBytes, encoding: 'base58' } },
+        { memcmp: { offset: 8n, bytes: b.ada.address as unknown as Base58EncodedBytes, encoding: 'base58' } },
+      ],
+    })
+    .send();
+  const dec = getCircleDecoder();
+  const b64 = getBase64Encoder();
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  const stale = rows
+    .map((r) => ({ address: r.pubkey, data: dec.decode(b64.encode(r.account.data[0])) }))
+    .filter(
+      (r) =>
+        r.data.status === CircleStatus.Settling ||
+        (r.data.status === CircleStatus.Active && now > r.data.roundDeadline + 60n),
+    )
+    .slice(0, opts.maxCircles ?? 3);
+  const finished: string[] = [];
+  for (const c of stale) {
+    for (let i = 0; i < 8 && Date.now() - started < budget; i++) {
+      const r = await tick(env, c.address, { walker: b.bo.address });
+      if (r.status === 'Closed') {
+        finished.push(c.address);
+        break;
+      }
+    }
+    if (Date.now() - started > budget) break;
+  }
+  return { found: stale.length, finished };
 }
 
 /** Credit-relevant view of several members at once. */

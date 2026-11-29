@@ -43,6 +43,8 @@ export default function DemoPage() {
   useEffect(() => {
     browserWallet().then(setWallet);
     api.residents().then((r) => Array.isArray(r) && setResidents(r)).catch(() => {});
+    // Finish any circle an earlier visitor walked away from (best effort).
+    if (!sessionStorage.getItem(PLAN_KEY)) fetch('/api/demo/janitor', { method: 'POST' }).catch(() => {});
     const saved = sessionStorage.getItem(PLAN_KEY);
     if (saved) setPlan(JSON.parse(saved));
     const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 500);
